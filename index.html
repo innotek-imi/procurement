@@ -1,42 +1,1279 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2b2b2b">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Innotek Procurement</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23FF6A00'/%3E%3C/svg%3E">
-<style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #2b2b2b; }
-  iframe { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; border: 0; }
-  #fs {
-    position: fixed; right: 12px; bottom: 12px; z-index: 10;
-    width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
-    background: rgba(255,106,0,.85); color: #fff; font-size: 18px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.3); opacity: .6;
-  }
-  #fs:hover { opacity: 1; }
+  <base target="_top">
+  <meta charset="utf-8">
+  <!-- =====================================================================
+       PENGATURAN: ganti TEMPEL_LINK_APLIKASI_DI_SINI dengan link aplikasi
+       Apps Script Anda (Terapkan > Kelola deployment > URL Aplikasi web,
+       yang berakhiran /exec). Tanda kutip jangan dihapus.
+       ===================================================================== -->
+  <script>window.IMI_API_URL = 'https://script.google.com/macros/s/AKfycbyKJ9Bkk-oqA8UCoXg6vXv8938MhKbzv6u1yAUAezgSxgU4OC8iOY9Yw4BF3xnLhHfOJw/exec';</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2B2B2B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Procurement">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B2B2B'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23FF6A00'/%3E%3C/svg%3E">
+  <title>Innotek Procurement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+:root{
+  --orange:#F37021; --orange-d:#D95E12; --orange-l:#FFF1E8;
+  --char:#2B2B2B; --char-2:#1E1E1E; --char-3:#3A3A3A;
+  --grey:#8A8F98; --grey-2:#5F6368; --line:#E3E5E8; --bg:#F4F5F7; --white:#FFFFFF;
+  --red:#C5221F; --red-l:#FCE8E6; --amber:#B06000; --amber-l:#FEF3D6; --green:#137333; --green-l:#E6F4EA; --blue:#1A56C4; --blue-l:#E8F0FE;
+  --radius:12px; --shadow:0 4px 16px rgba(30,30,30,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Plus Jakarta Sans',Arial,sans-serif;font-size:14px;color:var(--char);background:var(--bg)}
+.hidden{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--orange-d)}
+
+/* Brand */
+.b-inn,.b-tek{font-weight:500;letter-spacing:-1px}
+.b-dot{display:inline-block;width:.78em;height:.78em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFD08A,#F7931E 45%,#E25A0C);vertical-align:-.05em;margin:0 .02em}
+
+/* Login */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:linear-gradient(135deg,var(--char-2) 0%,var(--char) 55%,#4a3324 100%)}
+.login-card{width:100%;max-width:380px;background:var(--white);border-radius:16px;padding:36px 32px;box-shadow:0 20px 50px rgba(0,0,0,.35);border-top:5px solid var(--orange)}
+.brand-big{font-size:44px;text-align:center;color:var(--char);line-height:1}
+.brand-sub{text-align:center;color:var(--orange);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px;margin:8px 0 24px}
+.login-card label{display:block;font-weight:600;font-size:13px;margin-bottom:14px}
+.login-card input{display:block;width:100%;margin-top:6px}
+.login-foot{text-align:center;color:var(--grey);font-size:12px;margin-top:20px}
+.err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px}
+
+/* Form controls */
+input,select,textarea{border:1px solid #CFD3D8;border-radius:8px;padding:9px 11px;background:var(--white);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(243,112,33,.15)}
+textarea{resize:vertical;min-height:64px}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--grey-2);margin-bottom:4px}
+.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--char-3);color:#fff;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--orange)} .btn-primary:hover{background:var(--orange-d)}
+.btn-ghost{background:transparent;color:var(--char);border:1px solid #CFD3D8}
+.btn-danger{background:var(--red)} .btn-success{background:var(--green)}
+.btn-sm{padding:6px 11px;font-size:13px}
+.btn.del{color:var(--red);border-color:#F1C4C0} .btn-block{width:100%;padding:12px}
+.icon-btn{border:0;background:transparent;font-size:22px;cursor:pointer;padding:4px 8px}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;background:var(--char);color:#E8E8E8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex:none}
+.sb-brand{font-size:28px;color:#fff;padding:22px 20px 18px;border-bottom:1px solid var(--char-3)}
+.sb-brand small{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);font-weight:700;margin-top:2px}
+#nav{flex:1;padding:12px 10px;overflow:auto}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#D5D5D5;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600;margin-bottom:2px}
+.nav-item:hover{background:var(--char-3);color:#fff}
+.nav-item.active{background:var(--orange);color:#fff}
+.nav-item .ic{width:20px;text-align:center}
+.nav-item .cnt{margin-left:auto;background:#fff;color:var(--orange-d);border-radius:10px;font-size:11px;padding:1px 7px}
+.nav-sec{font-size:11px;color:var(--grey);text-transform:uppercase;letter-spacing:1.5px;margin:14px 12px 6px}
+.sb-foot{padding:14px 18px;border-top:1px solid var(--char-3);font-size:12px;color:#BDBDBD}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;background:var(--white);border-bottom:1px solid var(--line);padding:12px 24px;position:sticky;top:0;z-index:5}
+.topbar h1{font-size:20px;margin:0;font-weight:800}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.top-user{font-size:13px;color:var(--grey-2)}
+.content{padding:24px;max-width:1400px;width:100%}
+.mobile-only{display:none}
+
+/* Cards & grid */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h2{font-size:16px;margin:0 0 14px;font-weight:800}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{margin:0}
+.card-head .sp{flex:1}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))} .g6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.span2{grid-column:span 2} .span3{grid-column:span 3}
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);border-left:4px solid var(--orange)}
+.kpi .l{font-size:12px;color:var(--grey-2);font-weight:600}
+.kpi .v{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+.kpi .s{font-size:12px;color:var(--grey)}
+.kpi.dark{background:var(--char);color:#fff;border-left-color:var(--orange)} .kpi.dark .l{color:#C9C9C9}
+.v.red{color:var(--red)} .v.green{color:var(--green)}
+
+/* Table */
+.tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:var(--char);color:#fff;text-align:left;font-weight:700;padding:10px;white-space:nowrap;position:sticky;top:0}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:hover td{background:#FAFAFB}
+.tbl .r{text-align:right} .tbl .c{text-align:center}
+.tbl tr.clk{cursor:pointer}
+.tbl input,.tbl select{padding:6px 8px;font-size:13px}
+.items-tbl td{padding:5px 6px}
+.items-tbl tr.grp td{background:var(--orange-l)}
+.muted{color:var(--grey)} .small{font-size:12px}
+.mono{font-variant-numeric:tabular-nums}
+
+/* Badges */
+.badge{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.st-DRAFT{background:#ECEDEF;color:var(--grey-2)}
+.st-MENUNGGU_MANAGER,.st-MENUNGGU_DIREKSI{background:var(--amber-l);color:var(--amber)}
+.st-DISETUJUI{background:var(--blue-l);color:var(--blue)}
+.st-DIKIRIM{background:var(--orange-l);color:var(--orange-d)}
+.st-DITERIMA{background:var(--green-l);color:var(--green)}
+.st-DITERIMA_SEBAGIAN{background:#EEF6E2;color:#4F7A1C}
+.st-DITOLAK,.st-BATAL{background:var(--red-l);color:var(--red)}
+.pill-merah{background:var(--red-l);color:var(--red)} .pill-kuning{background:var(--amber-l);color:var(--amber)}
+.warn-box{border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+.warn-merah{background:var(--red-l);color:var(--red)} .warn-kuning{background:var(--amber-l);color:var(--amber)}
+.hint{font-size:11px;margin-top:2px}
+.hint.ok{color:var(--green)} .hint.bad{color:var(--red);font-weight:700}
+
+/* Combobox supplier */
+.combo{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid #CFD3D8;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.12);max-height:280px;overflow:auto;z-index:20}
+.combo-item{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+.combo-item:last-child{border-bottom:0}
+.combo-item.on,.combo-item:hover{background:var(--orange-l)}
+.combo-empty{padding:10px 12px}
+
+/* Bars */
+.bar{height:12px;background:#ECEDEF;border-radius:6px;overflow:hidden}
+.bar>div{height:100%;background:var(--orange);border-radius:6px}
+.bar>div.over{background:var(--red)}
+.prow{margin-bottom:12px}
+.prow .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+
+/* Prioritas list */
+.prio{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.prio:first-child{border-top:0}
+.prio .badge{margin-left:auto}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{border:1px solid #CFD3D8;background:var(--white);border-radius:20px;padding:7px 16px;cursor:pointer;font-weight:600}
+.tab.active{background:var(--char);color:#fff;border-color:var(--char)}
+
+/* Totals */
+.totals{margin-left:auto;width:340px;max-width:100%}
+.totals .row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.totals .gt{border-top:2px solid var(--char);font-weight:800;font-size:17px;padding-top:10px;margin-top:4px}
+
+/* Detail */
+.dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;font-size:13px}
+.dl dt{color:var(--grey-2)} .dl dd{margin:0;font-weight:600}
+.timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:16px}
+.tl{position:relative;padding-bottom:12px;font-size:13px}
+.tl:before{content:'';position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--orange)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Modal, toast, busy */
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.55);display:flex;align-items:flex-start;justify-content:center;z-index:50;padding:40px 16px;overflow:auto}
+.modal-box{background:var(--white);border-radius:14px;width:100%;max-width:960px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-box.sm{max-width:480px}
+.modal-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.modal-head h2{margin:0;font-size:18px}
+.modal-head .x{margin-left:auto}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--char);color:#fff;padding:12px 18px;border-radius:10px;z-index:60;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.3);border-left:4px solid var(--orange)}
+.toast.error{border-left-color:var(--red)}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;z-index:70}
+.spinner{width:42px;height:42px;border:4px solid #E5E5E5;border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stars{display:flex;gap:4px}
+.stars button{border:1px solid #CFD3D8;background:#fff;border-radius:6px;width:36px;height:32px;cursor:pointer;font-weight:700}
+.stars button.on{background:var(--orange);color:#fff;border-color:var(--orange)}
+.empty{text-align:center;color:var(--grey);padding:30px}
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:12px;font-size:13px}
+.chart-box{position:relative;height:260px}
+
+@media (max-width:1000px){ .g4,.g6{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:1fr} .span2,.span3{grid-column:auto} }
+@media (max-width:760px){
+  .sidebar{position:fixed;left:-250px;z-index:40;transition:left .2s} .sidebar.open{left:0}
+  .mobile-only{display:inline-block} .content{padding:14px} .g2{grid-template-columns:1fr} .top-user{display:none}
+}
 </style>
+
 </head>
 <body>
-  <!-- GANTI link di bawah dengan link aplikasi Anda (yang berakhiran /exec) -->
-  <iframe id="app"
-          src="https://script.google.com/macros/s/AKfycbyKJ9Bkk-oqA8UCoXg6vXv8938MhKbzv6u1yAUAezgSxgU4OC8iOY9Yw4BF3xnLhHfOJw/exec"
-          allow="clipboard-write; fullscreen"
-          allowfullscreen></iframe>
+  <!-- LOGIN -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-big"><span class="b-inn">inn</span><span class="b-dot"></span><span class="b-tek">tek</span></div>
+      <div class="brand-sub">Procurement System</div>
+      <form id="login-form" autocomplete="on">
+        <label>Username<input id="lg-user" name="username" autocomplete="username" required maxlength="40"></label>
+        <label>Password<input id="lg-pass" name="password" type="password" autocomplete="current-password" required maxlength="100"></label>
+        <button class="btn btn-primary btn-block" id="lg-btn" type="submit">Masuk</button>
+        <div id="lg-err" class="err" role="alert"></div>
+      </form>
+      <div class="login-foot">PT Innotek Megah Indonesia · v1.5</div>
+    </div>
+  </div>
 
-  <button id="fs" title="Layar penuh">⛶</button>
+  <!-- APP -->
+  <div id="app-view" class="app hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand"><span class="b-inn">inn</span><span class="b-dot sm"></span><span class="b-tek">tek</span><small>procurement</small></div>
+      <nav id="nav"></nav>
+      <div class="sb-foot" id="sb-user"></div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-only" id="menu-btn" aria-label="Menu">☰</button>
+        <h1 id="page-title">Dashboard</h1>
+        <div class="top-right">
+          <span id="top-user" class="top-user"></span>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Keluar</button>
+        </div>
+      </header>
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-box" id="modal-box"></div></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <div id="busy" class="busy hidden"><div class="spinner"></div></div>
+
   <script>
-    var btn = document.getElementById('fs');
-    btn.onclick = function () {
-      if (!document.fullscreenElement) {
-        (document.documentElement.requestFullscreen || function(){}).call(document.documentElement);
-      } else {
-        document.exitFullscreen();
-      }
+/* ================= STATE & UTIL ================= */
+const S = { token: null, user: null, perms: {}, m: null, view: 'dashboard', charts: [], form: null, bq: {},
+  rekap: { page: 1, status: '', proyek: '', q: '', dari: '', sampai: '' }, masterTab: 'supplier', bqProyek: '' };
+const $ = sel => document.querySelector(sel);
+const esc = v => String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = n => Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 2 });
+const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+const short = n => { n = Number(n || 0); const a = Math.abs(n);
+  if (a >= 1e9) return 'Rp ' + (n / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M';
+  if (a >= 1e6) return 'Rp ' + (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+  return rp(n); };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  let s = String(v || '').replace(/[^\d.,\-]/g, ''); if (!s) return 0;
+  const d = s.includes('.'), c = s.includes(',');
+  if (d && c) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (c) s = /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  else if (d && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s); return isFinite(n) ? n : 0;
+}
+function store(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+
+function busy(on) { $('#busy').classList.toggle('hidden', !on); }
+let toastT;
+function toast(msg, isErr) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (isErr ? ' error' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), isErr ? 7000 : 3500);
+}
+
+/** Panggil fungsi server dengan token sesi. */
+function api(fn, ...args) { return raw(fn, S.token, ...args); }
+/** ID perangkat acak (disimpan di browser) untuk deteksi perangkat baru. */
+function deviceMeta() {
+  let did = null;
+  try { did = localStorage.getItem('imi_did'); if (!did) { did = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('imi_did', did); } } catch (e) {}
+  return { did: did || '', ua: navigator.userAgent };
+}
+function handleErr(msg, reject) {
+  msg = String(msg || 'Terjadi kesalahan.');
+  if (msg.indexOf('SESSION_EXPIRED') >= 0) { doLogout(true); reject(new Error('Sesi berakhir, silakan login lagi.')); return; }
+  reject(new Error(msg.replace(/^Error:\s*/, '')));
+}
+/** Mode GitHub Pages: panggil API /exec lewat fetch (tanpa membawa akun Google pengguna). */
+function rawFetch(fn, args) {
+  return new Promise((resolve, reject) => {
+    fetch(window.IMI_API_URL, { method: 'POST', redirect: 'follow', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
+      .then(r => r.text())
+      .then(t => {
+        let j; try { j = JSON.parse(t); } catch (e) { handleErr('Server tidak menjawab dengan benar. Pastikan link API benar dan akses aplikasi "Siapa saja".', reject); return; }
+        if (j && j.ok) resolve(j.result); else handleErr(j && j.error, reject);
+      })
+      .catch(() => handleErr('Tidak bisa terhubung ke server. Periksa koneksi internet lalu coba lagi.', reject));
+  });
+}
+function raw(fn, ...args) {
+  if (window.IMI_API_URL) return rawFetch(fn, args);
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(err => handleErr((err && err.message) || String(err), reject))[fn](...args);
+  });
+}
+async function run(task, okMsg) {
+  busy(true);
+  try { const r = await task(); if (okMsg) toast(okMsg); return r; }
+  catch (e) { toast(e.message, true); throw e; }
+  finally { busy(false); }
+}
+
+// Error sudah ditampilkan lewat toast; jangan dobel di konsol.
+window.addEventListener('unhandledrejection', e => e.preventDefault());
+
+/* ================= MODAL / DIALOG ================= */
+function openModal(html, small) {
+  $('#modal-box').className = 'modal-box' + (small ? ' sm' : '');
+  $('#modal-box').innerHTML = html; $('#modal').classList.remove('hidden');
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal-box').innerHTML = ''; }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/** Dialog sederhana. fields: [{k,label,type,required,value,options}] -> Promise(values|null) */
+function ask(o) {
+  return new Promise(resolve => {
+    const fields = (o.fields || []).map(f => {
+      let input;
+      if (f.type === 'textarea') input = `<textarea data-k="${f.k}" maxlength="500">${esc(f.value || '')}</textarea>`;
+      else if (f.type === 'rating') input = `<div class="stars" data-rating="${f.k}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div><input type="hidden" data-k="${f.k}" value="">`;
+      else input = `<input data-k="${f.k}" type="${f.type || 'text'}" value="${esc(f.value || '')}">`;
+      return `<div style="margin-bottom:12px"><label class="f">${esc(f.label)}${f.required ? ' *' : ''}</label>${input}</div>`;
+    }).join('');
+    openModal(`<div class="modal-head"><h2>${esc(o.title)}</h2></div>
+      ${o.body ? `<p>${o.body}</p>` : ''}${fields}
+      <div class="err" id="ask-err"></div>
+      <div class="actions" style="justify-content:flex-end;margin-top:8px">
+        <button class="btn btn-ghost" id="ask-no">Batal</button>
+        <button class="btn ${o.danger ? 'btn-danger' : 'btn-primary'}" id="ask-ok">${esc(o.okText || 'OK')}</button></div>`, true);
+    $('#modal-box').querySelectorAll('[data-rating]').forEach(box => box.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      box.querySelectorAll('button').forEach(x => x.classList.toggle('on', Number(x.dataset.v) <= Number(b.dataset.v)));
+      $('#modal-box').querySelector(`input[data-k="${box.dataset.rating}"]`).value = b.dataset.v;
+    }));
+    $('#ask-no').onclick = () => { closeModal(); resolve(null); };
+    $('#ask-ok').onclick = () => {
+      const vals = {};
+      $('#modal-box').querySelectorAll('[data-k]').forEach(el => vals[el.dataset.k] = el.value.trim());
+      const miss = (o.fields || []).find(f => f.required && !vals[f.k]);
+      if (miss) { $('#ask-err').textContent = miss.label + ' wajib diisi.'; return; }
+      closeModal(); resolve(vals);
     };
-  </script>
+  });
+}
+
+/* ================= LOGIN ================= */
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#lg-err').textContent = ''; $('#lg-btn').disabled = true; $('#lg-btn').textContent = 'Memeriksa…';
+  try {
+    const r = await raw('login', $('#lg-user').value, $('#lg-pass').value, deviceMeta());
+    $('#lg-pass').value = '';
+    S.token = r.token; store('ipt', r.token);
+    await startApp(r.user);
+  } catch (err) { $('#lg-err').textContent = err.message; }
+  finally { $('#lg-btn').disabled = false; $('#lg-btn').textContent = 'Masuk'; }
+});
+
+async function startApp(user) {
+  S.user = user;
+  $('#login-view').classList.add('hidden'); $('#app-view').classList.remove('hidden');
+  $('#top-user').textContent = user.nama + ' · ' + user.role;
+  $('#sb-user').innerHTML = `<b style="color:#fff">${esc(user.nama)}</b><br>${esc(user.username)} · ${esc(user.role)}`;
+  if (user.mustChange) { S.perms = {}; renderNav(); go('akun'); return; }
+  S.m = await run(() => api('getMasters'));
+  S.perms = S.m.perms; S.user = S.m.user;
+  renderNav(); go('dashboard');
+}
+
+function doLogout(expired) {
+  if (S.token && !expired) raw('logout', S.token).catch(() => {});
+  S.token = null; S.user = null; S.m = null; store('ipt', null);
+  destroyCharts(); closeModal();
+  $('#app-view').classList.add('hidden'); $('#login-view').classList.remove('hidden');
+  if (expired) $('#lg-err').textContent = 'Sesi berakhir, silakan login lagi.';
+}
+$('#logout-btn').onclick = () => doLogout(false);
+$('#menu-btn').onclick = () => $('#sidebar').classList.toggle('open');
+
+/* ================= NAVIGASI ================= */
+const NAV = [
+  { k: 'dashboard', ic: '◧', t: 'Dashboard', p: 'view' },
+  { k: 'form', ic: '＋', t: 'Buat PO', p: 'po_create' },
+  { k: 'rekap', ic: '☰', t: 'Rekap & Status PO', p: 'view' },
+  { sec: 'Data' },
+  { k: 'master', ic: '▤', t: 'Master Data', p: 'view' },
+  { k: 'users', ic: '👥', t: 'Pengguna', p: 'user_admin' },
+  { k: 'settings', ic: '⚙', t: 'Pengaturan', p: 'user_admin' },
+  { k: 'keamanan', ic: '🛡', t: 'Log Keamanan', p: 'user_admin' },
+  { k: 'akun', ic: '🔒', t: 'Akun Saya', p: null }
+];
+function renderNav() {
+  $('#nav').innerHTML = NAV.filter(n => n.sec || !n.p || S.perms[n.p]).map(n => n.sec
+    ? `<div class="nav-sec">${n.sec}</div>`
+    : `<button class="nav-item${S.view === n.k ? ' active' : ''}" data-k="${n.k}"><span class="ic">${n.ic}</span>${n.t}</button>`).join('');
+  $('#nav').querySelectorAll('.nav-item').forEach(b => b.onclick = () => { $('#sidebar').classList.remove('open'); go(b.dataset.k); });
+}
+function go(view, arg) {
+  if (S.user && S.user.mustChange && view !== 'akun') view = 'akun';
+  S.view = view; renderNav(); destroyCharts();
+  const titles = { dashboard: 'Dashboard Procurement', form: 'Buat Purchase Order', rekap: 'Rekap & Status PO', master: 'Master Data', users: 'Pengguna', settings: 'Pengaturan', keamanan: 'Log Keamanan', akun: 'Akun Saya' };
+  $('#page-title').textContent = titles[view] || '';
+  ({ dashboard: renderDashboard, form: renderForm, rekap: renderRekap, master: renderMaster, users: renderUsers, settings: renderSettings, keamanan: renderSecurity, akun: renderAkun })[view](arg);
+  window.scrollTo(0, 0);
+}
+function destroyCharts() { S.charts.forEach(c => { try { c.destroy(); } catch (e) {} }); S.charts = []; }
+const badge = (st) => `<span class="badge st-${esc(st)}">${esc((S.m && S.m.statuses[st]) || st)}</span>`;
+const projOptions = (sel, all) => (all ? `<option value="">${all}</option>` : '<option value="">— Pilih proyek —</option>') +
+  (S.m ? S.m.projects : []).map(p => `<option value="${esc(p.kode)}"${p.kode === sel ? ' selected' : ''}>${esc(p.kode)} · ${esc(p.nama)}</option>`).join('');
+
+/* ================= DASHBOARD ================= */
+const dbYear = () => S.dbYear || new Date().getFullYear();
+async function renderDashboard() {
+  const c = $('#content');
+  c.innerHTML = `<div class="card-head"><select id="db-proj" style="max-width:320px">${projOptions(S.dbProj, 'Semua proyek')}</select>
+    <select id="db-year" style="max-width:110px">${[0, 1, 2].map(i => { const y = new Date().getFullYear() + 1 - i; return `<option${y === dbYear() ? ' selected' : ''}>${y}</option>`; }).join('')}</select>
+    <span class="sp"></span><span class="muted small">Data langsung dari rekap PO</span></div><div id="db-body"><div class="empty">Memuat…</div></div>`;
+  $('#db-proj').onchange = e => { S.dbProj = e.target.value; renderDashboard(); };
+  $('#db-year').onchange = e => { S.dbYear = Number(e.target.value); renderDashboard(); };
+  let d;
+  try { d = await api('getDashboard', S.dbProj || '', dbYear()); } catch (e) { $('#db-body').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const k = d.kpi;
+  const pct = k.totalRapp ? Math.round(k.totalKomitmen / k.totalRapp * 100) : null;
+  $('#db-body').innerHTML = `
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="kpi dark"><div class="l">PO Aktif</div><div class="v">${k.poAktif}</div><div class="s">Menunggu persetujuan s/d dikirim</div></div>
+      <div class="kpi"><div class="l">Menunggu Persetujuan</div><div class="v">${k.menunggu}</div><div class="s">${k.perluSaya ? `<a href="#" id="db-mine">${k.perluSaya} perlu tindakan Anda</a>` : 'Tidak ada yang perlu Anda setujui'}</div></div>
+      <div class="kpi"><div class="l">Nilai PO ${d.year} (sebelum PPN)</div><div class="v">${short(k.nilaiTahun)}</div><div class="s">PO yang sudah diajukan</div></div>
+      <div class="kpi"><div class="l">Item Melebihi BQ</div><div class="v ${k.overBQ ? 'red' : 'green'}">${k.overBQ}</div><div class="s">Ketepatan kirim: ${k.otd === null ? '–' : k.otd + '%'}</div></div>
+    </div>
+    <div class="card"><div class="card-head"><h2>Penggunaan Anggaran Material</h2><span class="sp"></span><b>${short(k.totalKomitmen)} / ${short(k.totalRapp)}</b></div>
+      <div class="bar"><div class="${pct > 100 ? 'over' : ''}" style="width:${Math.min(pct || 0, 100)}%"></div></div>
+      <div class="muted small" style="margin-top:6px">Nilai PO (Sub Total) dibandingkan RAPP dari BQ ${pct === null ? '· BQ belum diisi' : '· ' + pct + '%'}</div>
+      <div style="margin-top:16px">${d.projects.slice(0, 8).map(p => `<div class="prow"><div class="t"><span><b>${esc(p.kode)}</b> · ${esc(p.nama)}</span><span class="mono">${short(p.komitmen)} / ${short(p.rapp)}${p.persen === null || p.persen === undefined ? ' · RAPP belum diisi' : ' · ' + p.persen + '%'}</span></div>
+        <div class="bar"><div class="${p.persen > 100 ? 'over' : ''}" style="width:${Math.min(p.persen || 0, 100)}%"></div></div></div>`).join('') || '<div class="muted small">Belum ada data proyek.</div>'}</div></div>
+    <div class="grid g3">
+      <div class="card span2"><h2>Nilai PO per Bulan ${d.year}</h2><div class="chart-box"><canvas id="ch-month"></canvas></div></div>
+      <div class="card"><h2>Status PO</h2><div class="chart-box"><canvas id="ch-status"></canvas></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h2>Prioritas Tindak Lanjut</h2>${d.prioritas.length ? d.prioritas.map(p => `<div class="prio ${p.id ? 'clk' : ''}" ${p.id ? `data-id="${esc(p.id)}" style="cursor:pointer"` : ''}><span>${esc(p.teks)}</span><span class="badge pill-${p.level}">${esc(p.label)}</span></div>`).join('') : '<div class="muted">Tidak ada yang perlu ditindaklanjuti.</div>'}</div>
+      <div class="card"><h2>Supplier Teratas</h2><div class="tbl-wrap"><table class="tbl"><tr><th>Supplier</th><th class="r">Nilai PO</th><th class="c">PO</th><th class="c">Rating</th></tr>
+        ${d.topSuppliers.map(s => `<tr><td>${esc(s.nama)}</td><td class="r mono">${short(s.nilai)}</td><td class="c">${s.jumlahPO}</td><td class="c">${s.rating === null ? '–' : s.rating + ' / 5'}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Belum ada data</td></tr>'}</table></div></div>
+    </div>`;
+  const mine = $('#db-mine'); if (mine) mine.onclick = e => { e.preventDefault(); S.rekap.status = 'PERLU_SAYA'; S.rekap.page = 1; go('rekap'); };
+  $('#db-body').querySelectorAll('.prio[data-id]').forEach(el => el.onclick = () => openDetail(el.dataset.id));
+  if (window.Chart) {
+    Chart.defaults.font.family = "'Plus Jakarta Sans', Arial, sans-serif";
+    S.charts.push(new Chart($('#ch-month'), { type: 'bar',
+      data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], datasets: [{ label: 'Nilai PO', data: d.monthly, backgroundColor: '#F37021', borderRadius: 6 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: x => rp(x.raw) } } },
+        scales: { y: { ticks: { callback: v => short(v).replace('Rp ', '') } }, x: { grid: { display: false } } } } }));
+    const keys = Object.keys(d.statusCounts).filter(x => d.statusCounts[x] > 0);
+    const colors = { DRAFT: '#BDC1C6', MENUNGGU_MANAGER: '#F9AB00', MENUNGGU_DIREKSI: '#E37400', DISETUJUI: '#1A56C4', DIKIRIM: '#F37021', DITERIMA_SEBAGIAN: '#7CB342', DITERIMA: '#137333', DITOLAK: '#C5221F', BATAL: '#5F6368' };
+    S.charts.push(new Chart($('#ch-status'), { type: 'doughnut',
+      data: { labels: keys.map(x => d.statusLabels[x]), datasets: [{ data: keys.map(x => d.statusCounts[x]), backgroundColor: keys.map(x => colors[x]) }] },
+      options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } } } }));
+  }
+}
+
+/* ================= FORM PO ================= */
+function newForm() {
+  const st = S.m.settings;
+  return { id: '', tanggal: today(), proyek: '', supplierId: '', supplierNama: '', supplierAlamat: '', supplierKota: '', supplierPIC: '',
+    noSPP: '', waktuKirim: '', targetTiba: '', transport: st.transportDefault, pembayaran: st.pembayaranDefault,
+    lokasi1: '', lokasi2: '', lokasi3: '', upLokasi: '', catatan: st.catatanDefault, kelengkapan: st.kelengkapanDefault || '', ppnPersen: st.ppnPersen,
+    items: [{ tipe: 'item', kodeBQ: '', satuan: '', rincian: '', volume: '', harga: '' }] };
+}
+
+async function renderForm(edit) {
+  if (edit) {
+    const p = edit.po;
+    S.form = Object.assign(newForm(), { id: p.id, noPO: p.noPO, status: p.status, revisi: num(p.revisi), tanggal: p.tanggal, proyek: p.proyek, supplierId: p.supplierId,
+      supplierNama: p.supplierNama, supplierAlamat: p.supplierAlamat, supplierKota: p.supplierKota, supplierPIC: p.supplierPIC,
+      noSPP: p.noSPP, waktuKirim: p.waktuKirim, targetTiba: p.targetTiba, transport: p.transport, pembayaran: p.pembayaran,
+      lokasi1: p.lokasi1, lokasi2: p.lokasi2, lokasi3: p.lokasi3, upLokasi: p.upLokasi, catatan: p.catatan, kelengkapan: p.kelengkapan || S.m.settings.kelengkapanDefault || '', ppnPersen: p.ppnPersen,
+      items: edit.items.map(i => ({ tipe: i.tipe, kodeBQ: i.kodeBQ, satuan: i.satuan, rincian: i.rincian, volume: i.tipe === 'item' ? nf(i.volume) : '', harga: i.tipe === 'item' ? nf(i.harga) : '' })) });
+  } else if (!S.form || S.form.id) S.form = newForm();
+  const f = S.form;
+  const curSup = S.m.suppliers.find(s => s.id === f.supplierId);
+  const inp = (k, label, extra) => `<div><label class="f">${label}</label><input data-k="${k}" value="${esc(f[k])}" ${extra || ''}></div>`;
+  $('#content').innerHTML = `
+    ${f.id ? `<div class="warn-box warn-kuning">${f.revisi ? 'Revisi ke-' + f.revisi + ' untuk ' : 'Mengubah '}${esc(f.noPO || 'draft')} (${esc(S.m.statuses[f.status] || '')}). Setelah selesai, klik Simpan & Ajukan untuk persetujuan ulang. <a href="#" id="f-new">Buat PO baru saja</a></div>` : ''}
+    <div class="card"><h2>1. Proyek & Supplier</h2>
+      <div class="grid g4">
+        <div class="span2"><label class="f">Proyek *</label><select data-k="proyek">${projOptions(f.proyek)}</select></div>
+        <div><label class="f">Tanggal PO *</label><input type="date" data-k="tanggal" value="${esc(f.tanggal)}"></div>
+        ${inp('noSPP', 'No. SPP / Referensi BQ', 'maxlength="60"')}
+        <div class="span2"><label class="f">Supplier * (ketik nama)</label>
+          <div class="combo"><input id="sup-input" autocomplete="off" placeholder="Ketik nama atau barang yang dijual, cth. galva / kabel" value="${esc(curSup ? curSup.nama : '')}">
+          <div class="combo-list hidden" id="sup-list" role="listbox"></div></div>
+          <div class="hint muted" id="sup-hint">${curSup ? 'Terpilih: ' + esc(curSup.id) + ' · ' + esc(curSup.kota || '') : 'Supplier belum ada? Tambahkan di Master Data.'}</div></div>
+        ${inp('supplierPIC', 'PIC Supplier (nama & telp)')}
+        ${inp('supplierKota', 'Kota Supplier')}
+        <div class="span2">${inp('supplierAlamat', 'Alamat Supplier')}</div>
+        <div class="span2">${inp('supplierNama', 'Nama di PO')}</div>
+      </div></div>
+    <div class="card"><h2>2. Pengiriman & Pembayaran</h2>
+      <div class="grid g4">
+        <div class="span2">${inp('waktuKirim', 'Waktu Pengiriman', 'placeholder="cth. 03/01/27 - 10/02/27, jadwal sesuai koordinasi"')}</div>
+        <div><label class="f">Target Barang Tiba</label><input type="date" data-k="targetTiba" value="${esc(f.targetTiba)}"></div>
+        <div><label class="f">Transport ditanggung</label><select data-k="transport"><option${f.transport === 'Penjual' ? ' selected' : ''}>Penjual</option><option${f.transport === 'Pembeli' ? ' selected' : ''}>Pembeli</option></select></div>
+        ${inp('pembayaran', 'Pembayaran', 'placeholder="cth. Giro 30 hari"')}
+        ${inp('lokasi1', 'Lokasi Pengiriman (baris 1)')}
+        ${inp('lokasi2', 'Lokasi (baris 2)')}
+        ${inp('lokasi3', 'Lokasi (baris 3)')}
+        ${inp('upLokasi', 'Up. (penerima di lokasi)')}
+      </div></div>
+    <div class="card"><div class="card-head"><h2>3. Item Barang</h2><span class="sp"></span><span class="muted small" id="bq-info"></span></div>
+      <datalist id="bq-list"></datalist>
+      <div class="tbl-wrap"><table class="tbl items-tbl"><thead><tr><th style="width:42px">No</th><th style="width:130px">Kode BQ</th><th style="width:90px">Satuan</th><th>Rincian</th><th style="width:100px">Volume</th><th style="width:150px">Harga Satuan</th><th style="width:150px" class="r">Total</th><th style="width:40px"></th></tr></thead>
+      <tbody id="items-body"></tbody></table></div>
+      <div class="actions" style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="add-item">+ Item</button><button class="btn btn-ghost btn-sm" id="add-grup">+ Judul Kelompok</button>
+        <span class="muted small" style="align-self:center">Tips: harga boleh diketik 5.700.000 atau 5700000.</span></div>
+      <div style="display:flex;gap:20px;margin-top:18px;flex-wrap:wrap">
+        <div style="flex:1;min-width:280px"><label class="f">Catatan (tampil di PO)</label><textarea data-k="catatan" rows="3">${esc(f.catatan)}</textarea>
+          <label class="f" style="margin-top:12px">Kelengkapan Invoice (maks. 4 baris, bisa diubah untuk PO ini)</label><textarea data-k="kelengkapan" rows="4">${esc(f.kelengkapan)}</textarea></div>
+        <div class="totals"><div class="row"><span>Sub Total</span><b class="mono" id="t-sub"></b></div>
+          <div class="row"><span>PPN <input data-k="ppnPersen" value="${esc(f.ppnPersen)}" style="width:56px;padding:3px 6px;display:inline-block"> %</span><b class="mono" id="t-ppn"></b></div>
+          <div class="row gt"><span>Grand Total</span><span class="mono" id="t-gt"></span></div>
+          <div class="muted small" id="t-appr"></div></div>
+      </div></div>
+    <div id="f-warn"></div>
+    <div class="actions" style="justify-content:flex-end;margin-bottom:30px">
+      <button class="btn btn-ghost" id="f-prev">Pratinjau PO</button>
+      <button class="btn" id="f-draft">Simpan Draft</button>
+      <button class="btn btn-primary" id="f-submit">Simpan & Ajukan</button></div>`;
+
+  const c = $('#content');
+  c.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => onHeader(el.dataset.k, el.value)));
+  bindSupplierCombo();
+  const fnew = $('#f-new'); if (fnew) fnew.onclick = e => { e.preventDefault(); S.form = newForm(); renderForm(); };
+  $('#add-item').onclick = () => { f.items.push({ tipe: 'item', kodeBQ: '', satuan: '', rincian: '', volume: '', harga: '' }); renderItems(); };
+  $('#add-grup').onclick = () => { f.items.push({ tipe: 'grup', rincian: '' }); renderItems(); };
+  $('#f-prev').onclick = previewForm;
+  $('#f-draft').onclick = () => saveForm(false);
+  $('#f-submit').onclick = () => saveForm(true);
+  const body = $('#items-body');
+  body.addEventListener('input', onItemInput);
+  body.addEventListener('change', onItemInput);
+  body.addEventListener('click', e => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    f.items.splice(Number(b.dataset.del), 1); if (!f.items.length) f.items.push({ tipe: 'item', kodeBQ: '', satuan: '', rincian: '', volume: '', harga: '' });
+    renderItems();
+  });
+  body.addEventListener('focusout', e => {
+    const el = e.target; if (!el.dataset || !el.dataset.f) return;
+    if (el.dataset.f === 'harga' || el.dataset.f === 'volume') { const v = el.value.trim(); if (v) { el.value = nf(toNum(v)); f.items[Number(el.dataset.i)][el.dataset.f] = el.value; } }
+  });
+  if (f.proyek) await loadBQ(f.proyek);
+  renderItems();
+}
+
+/* Pilih supplier dengan mengetik (cocok untuk ribuan supplier) */
+function bindSupplierCombo() {
+  const inp = $('#sup-input'), list = $('#sup-list'), hint = $('#sup-hint');
+  let hits = [], idx = -1;
+  const show = () => {
+    const q = inp.value.trim().toLowerCase();
+    if (q.length < 2) { list.classList.add('hidden'); return; }
+    hits = S.m.suppliers.filter(s => (s.nama + ' ' + (s.kota || '') + ' ' + s.id + ' ' + (s.catatan || '')).toLowerCase().includes(q)).slice(0, 30);
+    idx = hits.length ? 0 : -1;
+    list.innerHTML = hits.length ? hits.map((s, i) => `<div class="combo-item${i === idx ? ' on' : ''}" data-i="${i}"><b>${esc(s.nama)}</b><span class="muted small"> · ${esc(s.kota || '')} · ${esc(s.id)}</span>${s.catatan ? `<div class="small" style="color:#D95E12">${esc(s.catatan)}</div>` : ''}</div>`).join('')
+      : '<div class="combo-empty muted small">Tidak ditemukan. Tambahkan supplier baru di Master Data.</div>';
+    list.classList.remove('hidden');
+  };
+  const pick = i => {
+    const s = hits[i]; if (!s) return;
+    inp.value = s.nama; list.classList.add('hidden');
+    hint.textContent = 'Terpilih: ' + s.id + ' · ' + (s.kota || '');
+    onHeader('supplierId', s.id);
+  };
+  inp.addEventListener('input', () => { S.form.supplierId = ''; hint.textContent = 'Pilih supplier dari daftar'; show(); });
+  inp.addEventListener('focus', show);
+  inp.addEventListener('keydown', e => {
+    if (list.classList.contains('hidden') || !hits.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+      list.querySelectorAll('.combo-item').forEach((el, i) => el.classList.toggle('on', i === idx));
+    } else if (e.key === 'Enter') { e.preventDefault(); pick(idx); }
+    else if (e.key === 'Escape') list.classList.add('hidden');
+  });
+  list.addEventListener('mousedown', e => { const it = e.target.closest('.combo-item'); if (it) { e.preventDefault(); pick(Number(it.dataset.i)); } });
+  inp.addEventListener('blur', () => setTimeout(() => list.classList.add('hidden'), 150));
+}
+
+function onHeader(k, v) {
+  const f = S.form; f[k] = v;
+  if (k === 'proyek') {
+    const p = S.m.projects.find(x => x.kode === v);
+    if (p) { ['lokasi1', 'lokasi2', 'lokasi3', 'upLokasi'].forEach(x => { f[x] = p[x] || ''; const el = $(`[data-k="${x}"]`); if (el) el.value = f[x]; }); }
+    loadBQ(v).then(renderItems);
+  }
+  if (k === 'supplierId') {
+    const s = S.m.suppliers.find(x => x.id === v);
+    if (s) { const map = { supplierNama: s.nama, supplierAlamat: s.alamat, supplierKota: s.kota, supplierPIC: s.pic };
+      Object.keys(map).forEach(x => { f[x] = map[x] || ''; const el = $(`[data-k="${x}"]`); if (el) el.value = f[x]; }); }
+  }
+  if (k === 'ppnPersen') updateTotals();
+}
+
+async function loadBQ(proyek) {
+  if (!proyek) { S.bq[''] = []; return; }
+  try { S.bq[proyek] = await api('getBQ', proyek); } catch (e) { S.bq[proyek] = []; toast(e.message, true); }
+  const list = S.bq[proyek] || [];
+  const dl = $('#bq-list');
+  if (dl) dl.innerHTML = list.map(b => `<option value="${esc(b.kodeItem)}">${esc(b.uraian)} · sisa ${nf(b.sisa)} ${esc(b.satuan)}</option>`).join('');
+  const info = $('#bq-info'); if (info) info.textContent = list.length ? list.length + ' item BQ proyek ini tersedia untuk dipilih' : 'BQ proyek ini belum diisi (tetap bisa input bebas)';
+}
+
+function renderItems() {
+  const f = S.form; let no = 0;
+  $('#items-body').innerHTML = f.items.map((it, i) => {
+    if (it.tipe === 'grup') return `<tr class="grp"><td></td><td colspan="6"><input data-i="${i}" data-f="rincian" value="${esc(it.rincian)}" placeholder="JUDUL KELOMPOK (cth. SOUND SYSTEM MERK TOA)" style="font-weight:700"></td><td><button class="btn btn-ghost btn-sm" data-del="${i}" title="Hapus">✕</button></td></tr>`;
+    no++;
+    return `<tr><td class="c">${no}</td>
+      <td><input data-i="${i}" data-f="kodeBQ" value="${esc(it.kodeBQ)}" list="bq-list" placeholder="opsional"></td>
+      <td><input data-i="${i}" data-f="satuan" value="${esc(it.satuan)}" placeholder="Unit"></td>
+      <td><input data-i="${i}" data-f="rincian" value="${esc(it.rincian)}" placeholder="Nama / spesifikasi barang"><div class="hint" id="h-${i}"></div></td>
+      <td><input data-i="${i}" data-f="volume" value="${esc(it.volume)}" inputmode="decimal" class="mono"></td>
+      <td><input data-i="${i}" data-f="harga" value="${esc(it.harga)}" inputmode="decimal" class="mono"></td>
+      <td class="r mono" id="tot-${i}"></td>
+      <td><button class="btn btn-ghost btn-sm" data-del="${i}" title="Hapus">✕</button></td></tr>`;
+  }).join('');
+  updateTotals();
+}
+
+function onItemInput(e) {
+  const el = e.target; if (!el.dataset || el.dataset.i === undefined) return;
+  const i = Number(el.dataset.i), it = S.form.items[i]; it[el.dataset.f] = el.value;
+  if (el.dataset.f === 'kodeBQ' && e.type === 'change') {
+    const b = (S.bq[S.form.proyek] || []).find(x => x.kodeItem === el.value.trim());
+    if (b) {
+      if (!it.satuan) it.satuan = b.satuan || '';
+      if (!it.rincian) it.rincian = b.uraian || '';
+      const row = el.closest('tr');
+      row.querySelector('[data-f="satuan"]').value = it.satuan; row.querySelector('[data-f="rincian"]').value = it.rincian;
+    }
+  }
+  updateTotals();
+}
+
+function updateTotals() {
+  const f = S.form; let sub = 0; const mine = {};
+  f.items.forEach(it => { if (it.tipe === 'item' && it.kodeBQ) mine[it.kodeBQ.trim()] = (mine[it.kodeBQ.trim()] || 0) + toNum(it.volume); });
+  const bq = S.bq[f.proyek] || [];
+  f.items.forEach((it, i) => {
+    if (it.tipe !== 'item') return;
+    const t = toNum(it.volume) * toNum(it.harga); sub += t;
+    const cell = $('#tot-' + i); if (cell) cell.textContent = t ? nf(Math.round(t * 100) / 100) : '';
+    const h = $('#h-' + i); if (!h) return;
+    const k = (it.kodeBQ || '').trim();
+    if (!k) { h.className = 'hint'; h.textContent = ''; return; }
+    const b = bq.find(x => x.kodeItem === k);
+    if (!b) { h.className = 'hint bad'; h.textContent = 'Kode BQ tidak ditemukan di proyek ini'; return; }
+    const sisa = b.sisa - mine[k];
+    const rapp = b.hargaRAPP && toNum(it.harga) > b.hargaRAPP ? ' · harga di atas RAPP (' + nf(b.hargaRAPP) + ')' : '';
+    if (sisa < 0) { h.className = 'hint bad'; h.textContent = 'Melebihi BQ ' + nf(-sisa) + ' ' + (b.satuan || '') + ' (BQ ' + nf(b.volumeBQ) + ', sudah dipesan ' + nf(b.dipesan) + ')' + rapp; }
+    else { h.className = rapp ? 'hint bad' : 'hint ok'; h.textContent = 'Sisa BQ setelah PO ini: ' + nf(sisa) + ' ' + (b.satuan || '') + rapp; }
+  });
+  const ppn = sub * toNum(f.ppnPersen) / 100, gt = sub + ppn;
+  $('#t-sub').textContent = nf(Math.round(sub * 100) / 100);
+  $('#t-ppn').textContent = nf(Math.round(ppn * 100) / 100);
+  $('#t-gt').textContent = rp(gt);
+  $('#t-appr').textContent = gt >= S.m.settings.approvalDireksiMin ? 'Perlu persetujuan Manager + Direksi (≥ ' + rp(S.m.settings.approvalDireksiMin) + ')' : 'Perlu persetujuan Manager';
+}
+
+function formPayload() {
+  const f = S.form;
+  return Object.assign({}, f, { items: f.items.map(it => ({ tipe: it.tipe, kodeBQ: (it.kodeBQ || '').trim(), satuan: it.satuan || '', rincian: it.rincian || '',
+    volume: it.tipe === 'item' ? toNum(it.volume) : '', harga: it.tipe === 'item' ? toNum(it.harga) : '' })), ppnPersen: toNum(f.ppnPersen) });
+}
+
+async function previewForm() {
+  const r = await run(() => api('previewPO', formPayload()));
+  showPrint(r);
+}
+/** Tampilkan hasil cetak: PDF (template Excel) atau HTML (format bawaan). */
+function showPrint(r) {
+  if (r.html) { showHtml(r.html); return; }
+  const blob = new Blob([Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (!w) download(blob, r.name);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function showHtml(html) {
+  const w = window.open('', '_blank');
+  if (!w) { toast('Izinkan pop-up untuk melihat pratinjau PO.', true); return; }
+  w.document.open(); w.document.write(html + '<script>setTimeout(function(){window.focus()},200)<\/script>'); w.document.close();
+}
+
+async function saveForm(submit) {
+  if (!S.form.supplierId) { toast('Pilih supplier dari daftar (ketik nama, lalu klik salah satu).', true); $('#sup-input') && $('#sup-input').focus(); return; }
+  if (submit) {
+    const ok = await ask({ title: 'Ajukan PO?', body: 'PO akan diberi nomor dan dikirim ke Manager untuk persetujuan. Setelah diajukan, PO tidak bisa diubah kecuali ditolak.', okText: 'Ya, ajukan' });
+    if (!ok) return;
+  }
+  const r = await run(() => api('savePO', formPayload(), submit), submit ? 'PO diajukan untuk persetujuan.' : 'Draft tersimpan.');
+  S.form = null;
+  if (r.warnings && r.warnings.length) toast('Perhatian: ' + r.warnings.map(w => w.pesan).join(' | '), true);
+  go('rekap'); openDetail(r.id);
+}
+
+/* ================= REKAP ================= */
+async function renderRekap() {
+  const f = S.rekap;
+  const st = S.m.statuses;
+  $('#content').innerHTML = `<div class="card">
+    <div class="grid g6" style="align-items:end">
+      <div class="span2"><label class="f">Cari</label><input id="rk-q" value="${esc(f.q)}" placeholder="No PO, supplier, SPP, proyek…"></div>
+      <div><label class="f">Status</label><select id="rk-st"><option value="">Semua</option><option value="AKTIF">Aktif (belum selesai)</option><option value="PERLU_SAYA">Perlu persetujuan saya</option>
+        ${Object.keys(st).map(k => `<option value="${k}">${esc(st[k])}</option>`).join('')}</select></div>
+      <div><label class="f">Proyek</label><select id="rk-pr">${projOptions(f.proyek, 'Semua')}</select></div>
+      <div><label class="f">Dari</label><input type="date" id="rk-d1" value="${esc(f.dari)}"></div>
+      <div><label class="f">Sampai</label><input type="date" id="rk-d2" value="${esc(f.sampai)}"></div>
+    </div>
+    <div class="actions" style="margin-top:12px"><button class="btn btn-primary btn-sm" id="rk-go">Tampilkan</button><button class="btn btn-ghost btn-sm" id="rk-reset">Reset</button>
+      <span style="flex:1"></span><button class="btn btn-ghost btn-sm" id="rk-csv">Unduh CSV (Excel)</button></div></div>
+    <div class="card"><div id="rk-body"><div class="empty">Memuat…</div></div></div>`;
+  $('#rk-st').value = f.status;
+  const read = () => Object.assign(f, { q: $('#rk-q').value, status: $('#rk-st').value, proyek: $('#rk-pr').value, dari: $('#rk-d1').value, sampai: $('#rk-d2').value });
+  $('#rk-go').onclick = () => { read(); f.page = 1; loadRekap(); };
+  $('#rk-q').onkeydown = e => { if (e.key === 'Enter') { read(); f.page = 1; loadRekap(); } };
+  $('#rk-reset').onclick = () => { Object.assign(f, { q: '', status: '', proyek: '', dari: '', sampai: '', page: 1 }); renderRekap(); };
+  $('#rk-csv').onclick = () => { read(); exportCsv(); };
+  loadRekap();
+}
+async function loadRekap() {
+  const f = S.rekap, body = $('#rk-body'); if (!body) return;
+  let r;
+  try { r = await api('listPO', f); } catch (e) { body.innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  const pages = Math.max(1, Math.ceil(r.total / r.size));
+  body.innerHTML = `<div class="card-head"><h2>${r.total} PO</h2><span class="sp"></span><span class="muted">Total Grand Total: <b>${rp(r.sumGrandTotal)}</b></span></div>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>No. PO</th><th>Tanggal</th><th>Proyek</th><th>Supplier</th><th class="r">Grand Total</th><th>Status</th><th>BQ</th><th>Dibuat</th></tr>
+    ${r.rows.map(p => `<tr class="clk" data-id="${esc(p.id)}"><td><b>${esc(p.noPO)}</b>${p.revisi ? ` <span class="badge st-DRAFT">Rev.${p.revisi}</span>` : ''}</td><td>${esc(p.tanggal)}</td><td>${esc(p.proyek)}</td><td>${esc(p.supplierNama)}</td>
+      <td class="r mono">${nf(p.grandTotal)}</td><td>${badge(p.status)}</td><td>${p.flagBQ ? `<span class="badge pill-merah">${p.flagBQ} lebih</span>` : ''}</td><td class="muted">${esc(p.dibuatOleh)}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">Tidak ada PO</td></tr>'}</table></div>
+    <div class="pager"><button class="btn btn-ghost btn-sm" id="pg-prev" ${r.page <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button><span>Hal. ${r.page} / ${pages}</span><button class="btn btn-ghost btn-sm" id="pg-next" ${r.page >= pages ? 'disabled' : ''}>Berikutnya ›</button></div>`;
+  body.querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => openDetail(tr.dataset.id));
+  $('#pg-prev').onclick = () => { f.page--; loadRekap(); };
+  $('#pg-next').onclick = () => { f.page++; loadRekap(); };
+}
+async function exportCsv() {
+  const r = await run(() => api('listPO', Object.assign({}, S.rekap, { export: true })));
+  const cols = [['noPO', 'No PO'], ['tanggal', 'Tanggal'], ['proyek', 'Proyek'], ['supplierNama', 'Supplier'], ['noSPP', 'SPP'], ['subtotal', 'Sub Total'], ['ppn', 'PPN'], ['grandTotal', 'Grand Total'], ['statusLabel', 'Status'], ['targetTiba', 'Target Tiba'], ['tglTerima', 'Tgl Terima'], ['dibuatOleh', 'Dibuat Oleh']];
+  const q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '\uFEFF' + cols.map(c => q(c[1])).join(';') + '\n' + r.rows.map(row => cols.map(c => q(typeof row[c[0]] === 'number' ? String(row[c[0]]).replace('.', ',') : row[c[0]])).join(';')).join('\n');
+  download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), 'Rekap-PO-' + today() + '.csv');
+}
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ================= DETAIL PO ================= */
+async function openDetail(id) {
+  const d = await run(() => api('getPO', id));
+  const p = d.po; let no = 0;
+  const A = d.actions;
+  const official = ['DISETUJUI', 'DIKIRIM', 'DITERIMA_SEBAGIAN', 'DITERIMA'].includes(p.status);
+  const showRcv = d.receipts.length > 0 || ['DIKIRIM', 'DITERIMA_SEBAGIAN', 'DITERIMA'].includes(p.status);
+  const btn = (k, t, cls) => A.includes(k) ? `<button class="btn ${cls || ''}" data-act="${k}">${t}</button>` : '';
+  const noLabel = (p.noPO || 'Draft PO') + (num(p.revisi) ? ' · Rev.' + num(p.revisi) : '');
+  openModal(`<div class="modal-head"><h2>${esc(noLabel)}</h2>${badge(p.status)}<button class="btn btn-ghost btn-sm x" id="d-close">Tutup ✕</button></div>
+    ${num(p.flagBQ) ? `<div class="warn-box warn-merah">${p.flagBQ} item melebihi volume BQ. Periksa sebelum disetujui.</div>` : ''}
+    ${p.status === 'DRAFT' && num(p.revisi) ? `<div class="warn-box warn-kuning">PO sedang direvisi (Rev.${num(p.revisi)}). Ubah lalu ajukan ulang untuk persetujuan.</div>` : ''}
+    <div class="grid g2">
+      <dl class="dl"><dt>Proyek</dt><dd>${esc(p.proyek)}</dd><dt>Tanggal</dt><dd>${esc(p.tanggal)}</dd><dt>SPP</dt><dd>${esc(p.noSPP || '-')}</dd>
+        <dt>Supplier</dt><dd>${esc(p.supplierNama)}<br><span class="muted">${esc(p.supplierAlamat)} ${esc(p.supplierKota)}<br>${esc(p.supplierPIC)}</span></dd>
+        <dt>Waktu kirim</dt><dd>${esc(p.waktuKirim || '-')}${p.targetTiba ? ' · target ' + esc(p.targetTiba) : ''}</dd>
+        <dt>Lokasi</dt><dd>${esc([p.lokasi1, p.lokasi2, p.lokasi3].filter(Boolean).join(', '))}${p.upLokasi ? ' · Up. ' + esc(p.upLokasi) : ''}</dd>
+        <dt>Pembayaran</dt><dd>${esc(p.pembayaran || '-')} · Transport: ${esc(p.transport)}</dd>
+        <dt>Dibuat</dt><dd>${esc(p.dibuatOleh)} · ${esc(p.dibuatPada)}</dd>
+        ${p.mgrBy ? `<dt>Disetujui Mgr</dt><dd>${esc(p.mgrBy)} · ${esc(p.mgrAt)}</dd>` : ''}${p.dirBy ? `<dt>Disetujui Dir</dt><dd>${esc(p.dirBy)} · ${esc(p.dirAt)}</dd>` : ''}
+        ${p.tglTerima ? `<dt>Selesai diterima</dt><dd>${esc(p.tglTerima)} · rating ${esc(p.ratingWaktu)}/${esc(p.ratingKesesuaian)}/${esc(p.ratingKomunikasi)}</dd>` : ''}</dl>
+      <div><h3 style="margin:0 0 10px;font-size:14px">Riwayat Status</h3><div class="timeline">${d.log.map(l => `<div class="tl"><b>${esc(S.m.statuses[l.ke] || l.ke)}</b> · ${esc(l.oleh)}<br><span class="muted small">${esc(l.waktu)}${l.catatan ? ' · ' + esc(l.catatan) : ''}</span></div>`).join('')}</div></div>
+    </div>
+    <div class="tbl-wrap" style="margin-top:16px"><table class="tbl"><tr><th>No</th><th>Kode BQ</th><th>Satuan</th><th>Rincian</th><th class="r">Volume</th>${showRcv ? '<th class="r">Diterima</th><th class="r">Sisa</th>' : ''}<th class="r">Harga</th><th class="r">Total</th></tr>
+      ${d.items.map(it => it.tipe === 'grup' ? `<tr><td></td><td></td><td></td><td colspan="${showRcv ? 6 : 4}"><b>${esc(it.rincian)}</b></td></tr>`
+        : `<tr><td>${++no}</td><td>${esc(it.kodeBQ)}</td><td>${esc(it.satuan)}</td><td>${esc(it.rincian)}</td><td class="r mono">${nf(it.volume)}</td>
+          ${showRcv ? `<td class="r mono">${nf(it.diterima)}</td><td class="r mono" style="${it.sisa > 0 ? 'color:#B06000;font-weight:700' : 'color:#137333'}">${it.sisa > 0 ? nf(it.sisa) : '✓ lengkap'}</td>` : ''}
+          <td class="r mono">${nf(it.harga)}</td><td class="r mono">${nf(it.total)}</td></tr>`).join('')}</table></div>
+    <div style="display:flex;margin-top:12px"><div class="totals"><div class="row"><span>Sub Total</span><b class="mono">${nf(p.subtotal)}</b></div><div class="row"><span>PPN ${esc(p.ppnPersen)}%</span><b class="mono">${nf(p.ppn)}</b></div><div class="row gt"><span>Grand Total</span><span>${rp(p.grandTotal)}</span></div></div></div>
+    ${p.catatan ? `<p class="small"><b>Catatan:</b> ${esc(p.catatan)}</p>` : ''}
+    ${d.receipts.length ? `<h3 style="margin:16px 0 8px;font-size:14px">Riwayat Penerimaan Barang</h3>
+      <div class="tbl-wrap"><table class="tbl"><tr><th>Tanggal</th><th>No. Surat Jalan</th><th>Barang</th><th class="r">Jumlah</th><th>Diterima oleh</th><th>Catatan</th></tr>
+      ${d.receipts.map(r => `<tr><td>${esc(r.tanggal)}</td><td>${esc(r.noSJ || '-')}</td><td>${esc(r.rincian)}</td><td class="r mono">${nf(r.qty)} ${esc(r.satuan)}</td><td>${esc(r.oleh)}</td><td class="muted">${esc(r.catatan)}</td></tr>`).join('')}</table></div>` : ''}
+    <div class="actions" style="margin-top:16px;justify-content:flex-end">
+      <button class="btn btn-ghost" data-act="print">${official ? '🖨 Cetak PO' : '🖨 Cetak Pratinjau'}</button>
+      ${btn('pdf', '⬇ Unduh PDF', 'btn-ghost')}${btn('edit', 'Ubah', 'btn-ghost')}${btn('revise', 'Revisi PO', 'btn-ghost')}${btn('delete', 'Hapus', 'btn-ghost del')}
+      ${btn('cancel', 'Batalkan', 'btn-danger')}${btn('reject', 'Tolak', 'btn-danger')}${btn('close', 'Tutup PO (sisa tidak dikirim)', 'btn-ghost')}
+      ${btn('submit', 'Ajukan', 'btn-primary')}${btn('approve', 'Setujui', 'btn-success')}${btn('send', 'Tandai Dikirim ke Vendor', 'btn-primary')}${btn('receive', 'Terima Barang', 'btn-success')}
+    </div>`);
+  $('#d-close').onclick = closeModal;
+  $('#modal-box').querySelectorAll('[data-act]').forEach(b => b.onclick = () => doAction(d, b.dataset.act));
+}
+const num = v => Number(v || 0);
+
+/** Cetak langsung dari browser (PDF template atau HTML cadangan). */
+function printDoc(r) {
+  if (r.html) {
+    const w = window.open('', '_blank');
+    if (!w) { toast('Izinkan pop-up untuk mencetak.', true); return; }
+    w.document.open(); w.document.write(r.html + '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>'); w.document.close();
+    return;
+  }
+  const blob = new Blob([Uint8Array.from(atob(r.base64), c => c.charCodeAt(0))], { type: 'application/pdf' });
+  const url = URL.createObjectURL(blob);
+  const old = document.getElementById('print-frame'); if (old) old.remove();
+  const fr = document.createElement('iframe');
+  fr.id = 'print-frame'; fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  fr.src = url;
+  fr.onload = () => {
+    setTimeout(() => {
+      try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+      catch (e) { const w = window.open(url, '_blank'); if (!w) download(blob, r.name); }
+    }, 400);
+  };
+  document.body.appendChild(fr);
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+const RATING_FIELDS = [
+  { k: 'ratingWaktu', label: 'Ketepatan waktu (1-5)', type: 'rating', required: true },
+  { k: 'ratingKesesuaian', label: 'Kesesuaian barang (1-5)', type: 'rating', required: true },
+  { k: 'ratingKomunikasi', label: 'Komunikasi vendor (1-5)', type: 'rating', required: true }];
+
+async function doAction(d, act) {
+  const id = d.po.id;
+  if (act === 'print') { printDoc(await run(() => api('getPOPrint', id))); return; }
+  if (act === 'pdf') {
+    const r = await run(() => api('getPOPdf', id));
+    const bytes = Uint8Array.from(atob(r.base64), c => c.charCodeAt(0));
+    download(new Blob([bytes], { type: 'application/pdf' }), r.name); return;
+  }
+  if (act === 'edit') { closeModal(); S.view = 'form'; renderNav(); $('#page-title').textContent = 'Ubah Purchase Order'; renderForm(d); return; }
+  if (act === 'receive') { receiveDialog(d); return; }
+  if (act === 'delete') {
+    const ok = await ask({ title: 'Hapus PO?', body: `<b>${esc(d.po.noPO || 'Draft')}</b> akan dihapus permanen beserta itemnya. Penghapusan tercatat di log aktivitas.`, okText: 'Hapus', danger: true });
+    if (!ok) { openDetail(id); return; }
+    await run(() => api('deletePO', id), 'PO dihapus.');
+    closeModal(); if (S.view === 'rekap') loadRekap(); return;
+  }
+  const cfg = {
+    submit: { title: 'Ajukan PO?', body: 'PO akan diberi nomor (atau memakai nomor lama bila revisi) dan dikirim ke Manager.', okText: 'Ajukan' },
+    approve: { title: 'Setujui PO ini?', body: `Grand Total ${rp(d.po.grandTotal)}. ${num(d.po.flagBQ) ? '<b style="color:#C5221F">Ada item melebihi BQ.</b>' : ''}`, okText: 'Setujui', fields: [{ k: 'catatan', label: 'Catatan (opsional)', type: 'textarea' }] },
+    reject: { title: 'Tolak PO', okText: 'Tolak', danger: true, fields: [{ k: 'catatan', label: 'Alasan penolakan', type: 'textarea', required: true }] },
+    cancel: { title: 'Batalkan PO', okText: 'Batalkan PO', danger: true, fields: [{ k: 'catatan', label: 'Alasan pembatalan', type: 'textarea', required: true }] },
+    send: { title: 'PO dikirim ke vendor', okText: 'Simpan', fields: [{ k: 'tanggal', label: 'Tanggal kirim PO', type: 'date', value: today(), required: true }] },
+    revise: { title: 'Revisi PO', body: 'PO kembali menjadi Draft dengan nomor yang sama (ditandai Rev.), lalu bisa diubah dan diajukan ulang. Persetujuan sebelumnya dihapus.', okText: 'Revisi', fields: [{ k: 'catatan', label: 'Alasan revisi (cth. salah harga)', type: 'textarea', required: true }] },
+    close: { title: 'Tutup PO', body: 'Sisa barang yang belum diterima dianggap tidak dikirim. PO selesai dengan jumlah yang sudah diterima.', okText: 'Tutup PO',
+      fields: [{ k: 'tanggal', label: 'Tanggal', type: 'date', value: today(), required: true }].concat(RATING_FIELDS, [{ k: 'catatan', label: 'Alasan', type: 'textarea', required: true }]) }
+  }[act];
+  let payload = {};
+  if (cfg) { payload = await ask(cfg); if (!payload) { openDetail(id); return; } }
+  const r = await run(() => api('changeStatus', id, act, payload));
+  if (r.warning) toast(r.warning, true); else toast('Status: ' + r.statusLabel);
+  if (S.view === 'rekap') loadRekap();
+  if (act === 'revise') { const fresh = await run(() => api('getPO', id)); closeModal(); S.view = 'form'; renderNav(); $('#page-title').textContent = 'Revisi Purchase Order'; renderForm(fresh); return; }
+  openDetail(id);
+}
+
+/** Dialog terima barang per item (boleh sebagian). */
+function receiveDialog(d) {
+  const items = d.items.filter(it => it.tipe === 'item');
+  openModal(`<div class="modal-head"><h2>Terima Barang · ${esc(d.po.noPO)}</h2></div>
+    <div class="grid g2"><div><label class="f">Tanggal diterima *</label><input type="date" id="rc-tgl" value="${today()}"></div>
+      <div><label class="f">No. Surat Jalan</label><input id="rc-sj" maxlength="60" placeholder="opsional"></div></div>
+    <div class="tbl-wrap" style="margin-top:14px"><table class="tbl"><tr><th>Barang</th><th class="r">Dipesan</th><th class="r">Sudah diterima</th><th class="r">Sisa</th><th style="width:150px">Diterima sekarang</th></tr>
+      ${items.map(it => `<tr><td>${esc(it.rincian)}<div class="muted small">${esc(it.kodeBQ || '')}</div></td><td class="r mono">${nf(it.volume)} ${esc(it.satuan)}</td><td class="r mono">${nf(it.diterima)}</td>
+        <td class="r mono">${nf(it.sisa)}</td><td>${it.sisa > 0 ? `<input class="mono rc-q" data-b="${it.baris}" data-sisa="${it.sisa}" inputmode="decimal" placeholder="0">` : '<span class="muted small">lengkap</span>'}</td></tr>`).join('')}</table></div>
+    <div class="actions" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="rc-all">Isi semua sisa</button><span class="muted small" style="align-self:center">Kosongkan barang yang belum datang.</span></div>
+    <div style="margin-top:12px"><label class="f">Catatan</label><textarea id="rc-cat" rows="2" maxlength="300" placeholder="cth. kondisi baik, sisa dikirim minggu depan"></textarea></div>
+    <div id="rc-rating" class="hidden" style="margin-top:12px"><div class="warn-box warn-kuning">Penerimaan ini melengkapi PO. Beri penilaian vendor:</div>
+      ${RATING_FIELDS.map(f => `<div style="margin-bottom:10px"><label class="f">${f.label} *</label><div class="stars" data-rating="${f.k}">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-v="${n}">${n}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="err" id="rc-err"></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:8px"><button class="btn btn-ghost" id="rc-no">Batal</button><button class="btn btn-success" id="rc-ok">Simpan Penerimaan</button></div>`);
+  const ratings = {};
+  const box = $('#modal-box');
+  const check = () => {
+    let complete = true;
+    items.forEach(it => {
+      if (it.sisa <= 0) return;
+      const el = box.querySelector(`.rc-q[data-b="${it.baris}"]`);
+      if (toNum(el.value) < it.sisa - 1e-9) complete = false;
+    });
+    $('#rc-rating').classList.toggle('hidden', !complete);
+    return complete;
+  };
+  box.querySelectorAll('.rc-q').forEach(el => el.addEventListener('input', check));
+  box.querySelectorAll('[data-rating]').forEach(b => b.addEventListener('click', e => {
+    const x = e.target.closest('button'); if (!x) return;
+    ratings[b.dataset.rating] = Number(x.dataset.v);
+    b.querySelectorAll('button').forEach(y => y.classList.toggle('on', Number(y.dataset.v) <= Number(x.dataset.v)));
+  }));
+  $('#rc-all').onclick = () => { box.querySelectorAll('.rc-q').forEach(el => el.value = nf(Number(el.dataset.sisa))); check(); };
+  $('#rc-no').onclick = () => openDetail(d.po.id);
+  $('#rc-ok').onclick = async () => {
+    const lines = [];
+    let err = '';
+    box.querySelectorAll('.rc-q').forEach(el => { const q = toNum(el.value); if (q) { if (q > Number(el.dataset.sisa) + 1e-9) err = 'Jumlah diterima melebihi sisa.'; lines.push({ baris: Number(el.dataset.b), qty: q }); } });
+    if (!lines.length) err = 'Isi jumlah diterima minimal pada 1 barang.';
+    const complete = check();
+    if (!err && complete && Object.keys(ratings).length < 3) err = 'Lengkapi penilaian vendor.';
+    if (err) { $('#rc-err').textContent = err; return; }
+    const payload = Object.assign({ tanggal: $('#rc-tgl').value, noSJ: $('#rc-sj').value, catatan: $('#rc-cat').value, lines }, complete ? ratings : {});
+    const r = await run(() => api('receiveGoods', d.po.id, payload));
+    toast(r.complete ? 'Barang diterima lengkap. PO selesai.' : 'Penerimaan sebagian tersimpan.');
+    if (S.view === 'rekap') loadRekap();
+    openDetail(d.po.id);
+  };
+}
+
+/* ================= MASTER DATA ================= */
+async function renderMaster(tab) {
+  if (tab) S.masterTab = tab;
+  const t = S.masterTab, canEdit = S.perms.master_edit;
+  $('#content').innerHTML = `<div class="tabs">${[['supplier', 'Supplier'], ['proyek', 'Proyek'], ['bq', 'BQ & Monitoring Volume'], ['spp', 'SPP']].map(x => `<button class="tab${t === x[0] ? ' active' : ''}" data-t="${x[0]}">${x[1]}</button>`).join('')}</div><div id="ms-body"><div class="empty">Memuat…</div></div>`;
+  $('#content').querySelectorAll('.tab').forEach(b => b.onclick = () => renderMaster(b.dataset.t));
+  const body = $('#ms-body');
+  if (t === 'supplier') {
+    const list = await api('listSuppliers');
+    body.innerHTML = `<div class="card"><div class="card-head"><h2>${list.length} Supplier</h2><input id="sp-q" placeholder="Cari…" style="max-width:260px"><span class="sp"></span>${canEdit ? '<button class="btn btn-primary btn-sm" id="sp-add">+ Supplier</button>' : ''}</div>
+      <div class="tbl-wrap"><table class="tbl" id="sp-tbl"><tr><th>ID</th><th>Nama</th><th>Kota</th><th>PIC</th><th>Telp</th><th>Status</th>${canEdit ? '<th class="r">Aksi</th>' : ''}</tr>
+      ${list.map(s => `<tr data-id="${esc(s.id)}"><td>${esc(s.id)}</td><td><b>${esc(s.nama)}</b><br><span class="muted small">${esc(s.alamat)}</span>${s.catatan ? `<div class="small" style="color:#D95E12">${esc(s.catatan)}</div>` : ''}</td><td>${esc(s.kota)}</td><td>${esc(s.pic)}</td><td>${esc(s.telp)}</td><td>${s.aktif ? 'Aktif' : '<span class="muted">Nonaktif</span>'}</td>
+        ${canEdit ? `<td class="r" style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-edit="${esc(s.id)}">Ubah</button> <button class="btn btn-ghost btn-sm del" data-del="${esc(s.id)}">Hapus</button></td>` : ''}</tr>`).join('')}</table></div></div>`;
+    filterTable('#sp-q', '#sp-tbl');
+    if (canEdit) {
+      $('#sp-add').onclick = () => supplierForm({ aktif: true });
+      body.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => supplierForm(list.find(s => s.id === b.dataset.edit)));
+      body.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        const sp = list.find(s => s.id === b.dataset.del);
+        const ok = await ask({ title: 'Hapus supplier?', body: `<b>${esc(sp.nama)}</b> akan dihapus permanen. Supplier yang sudah dipakai di PO tidak bisa dihapus (ubah jadi Nonaktif).`, okText: 'Hapus', danger: true });
+        if (!ok) return;
+        await run(() => api('deleteSupplier', sp.id), 'Supplier dihapus.');
+        S.m = await api('getMasters'); renderMaster('supplier');
+      });
+    }
+  } else if (t === 'proyek') {
+    const list = await api('listProjects');
+    body.innerHTML = `<div class="card"><div class="card-head"><h2>${list.length} Proyek</h2><span class="sp"></span>${canEdit ? '<button class="btn btn-primary btn-sm" id="pj-add">+ Proyek</button>' : ''}</div>
+      <div class="tbl-wrap"><table class="tbl"><tr><th>Kode</th><th>Nama</th><th>Lokasi Pengiriman</th><th>Up.</th><th>Status</th>${canEdit ? '<th class="r">Aksi</th>' : ''}</tr>
+      ${list.map(p => `<tr><td><b>${esc(p.kode)}</b></td><td>${esc(p.nama)}</td><td>${esc([p.lokasi1, p.lokasi2, p.lokasi3].filter(Boolean).join(', '))}</td><td>${esc(p.upLokasi)}</td><td>${p.aktif ? 'Aktif' : '<span class="muted">Nonaktif</span>'}</td>
+        ${canEdit ? `<td class="r" style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-edit="${esc(p.kode)}">Ubah</button> <button class="btn btn-ghost btn-sm del" data-del="${esc(p.kode)}">Hapus</button></td>` : ''}</tr>`).join('')}</table></div></div>`;
+    if (canEdit) {
+      $('#pj-add').onclick = () => projectForm({ aktif: true, isNew: true });
+      body.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => projectForm(list.find(p => p.kode === b.dataset.edit)));
+      body.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+        const k = b.dataset.del;
+        const ok = await ask({ title: 'Hapus proyek ' + k + '?', body: 'Proyek beserta seluruh item BQ-nya akan dihapus permanen. Proyek yang sudah dipakai di PO tidak bisa dihapus (ubah jadi Nonaktif).', okText: 'Hapus', danger: true });
+        if (!ok) return;
+        const r = await run(() => api('deleteProject', k));
+        toast('Proyek dihapus' + (r.bqDeleted ? ' (+' + r.bqDeleted + ' item BQ).' : '.'));
+        S.m = await api('getMasters'); if (S.bqProyek === k) S.bqProyek = ''; renderMaster('proyek');
+      });
+    }
+  } else if (t === 'spp') {
+    body.innerHTML = `<div class="card"><div class="card-head"><select id="spp-pr" style="max-width:340px">${projOptions(S.bqProyek)}</select><span class="sp"></span>
+      ${S.perms.spp_edit ? '<button class="btn btn-primary btn-sm" id="spp-add">+ SPP</button>' : ''}</div><div id="spp-body" class="muted">Pilih proyek untuk melihat SPP.</div></div>`;
+    $('#spp-pr').onchange = e => { S.bqProyek = e.target.value; showSPP(); };
+    if (S.perms.spp_edit) $('#spp-add').onclick = () => S.bqProyek ? sppForm(null) : toast('Pilih proyek dulu.', true);
+    if (S.bqProyek) showSPP();
+  } else {
+    body.innerHTML = `<div class="card"><div class="card-head"><select id="bq-pr" style="max-width:340px">${projOptions(S.bqProyek)}</select><input id="bq-q" placeholder="Cari item…" style="max-width:240px"><span class="sp"></span>
+      ${canEdit ? '<button class="btn btn-ghost btn-sm" id="bq-add">+ Item</button><button class="btn btn-primary btn-sm" id="bq-imp">Impor dari Excel</button>' : ''}</div><div id="bq-body" class="muted">Pilih proyek untuk melihat BQ.</div></div>`;
+    $('#bq-pr').onchange = e => { S.bqProyek = e.target.value; showBQ(); };
+    if (canEdit) { $('#bq-imp').onclick = importBQDialog; $('#bq-add').onclick = () => S.bqProyek ? bqForm({}) : toast('Pilih proyek dulu.', true); }
+    if (S.bqProyek) showBQ();
+  }
+}
+function filterTable(inputSel, tableSel) {
+  $(inputSel).oninput = e => { const q = e.target.value.toLowerCase();
+    $(tableSel).querySelectorAll('tr[data-id],tr[data-kode]').forEach(tr => tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none'); };
+}
+async function showBQ() {
+  const b = $('#bq-body'); if (!S.bqProyek) { b.textContent = 'Pilih proyek untuk melihat BQ.'; return; }
+  b.innerHTML = 'Memuat…'; b.classList.remove('muted');
+  const list = await api('getBQ', S.bqProyek);
+  const tot = list.reduce((t, x) => t + x.volumeBQ * x.hargaRAPP, 0);
+  const ed = S.perms.master_edit;
+  const warn = x => x.sisa < 0 ? 'color:#C5221F;font-weight:700' : '';
+  b.innerHTML = `<p class="small">${list.length} item · Total RAPP material <b>${rp(tot)}</b> ·
+      <span class="muted">SPP = diminta lapangan · PO = sudah dipesan · Diterima = sudah datang · Sisa BQ = BQ − PO · SPP belum PO = SPP − PO</span></p>
+    <div class="tbl-wrap" style="max-height:600px"><table class="tbl" id="bq-tbl"><tr><th>Kode</th><th>Uraian</th><th>Sat</th><th class="r">BQ</th><th class="r">SPP</th><th class="r">PO</th><th class="r">Diterima</th><th class="r">Sisa BQ</th><th class="r">SPP belum PO</th><th class="r">Harga RAPP</th>${ed ? '<th class="r">Aksi</th>' : ''}</tr>
+    ${list.map(x => `<tr data-kode="${esc(x.kodeItem)}"><td style="white-space:nowrap">${esc(x.kodeItem)}</td><td>${esc(x.uraian)}<div class="muted small">${esc(x.kategori)}</div></td><td>${esc(x.satuan)}</td>
+      <td class="r mono">${nf(x.volumeBQ)}</td><td class="r mono" style="${x.spp > x.volumeBQ ? 'color:#C5221F;font-weight:700' : ''}">${nf(x.spp)}</td><td class="r mono">${nf(x.dipesan)}</td><td class="r mono">${nf(x.diterima)}</td>
+      <td class="r mono" style="${warn(x)}">${nf(x.sisa)}</td><td class="r mono" style="${x.sppBelumPO > 0 ? 'color:#B06000;font-weight:700' : 'color:#8A8F98'}">${x.sppBelumPO > 0 ? nf(x.sppBelumPO) : '–'}</td><td class="r mono">${nf(x.hargaRAPP)}</td>
+      ${ed ? `<td class="r" style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-bqedit="${esc(x.kodeItem)}">Ubah</button> <button class="btn btn-ghost btn-sm del" data-bqdel="${esc(x.kodeItem)}">Hapus</button></td>` : ''}</tr>`).join('') || '<tr><td colspan="11" class="empty">BQ belum diisi</td></tr>'}</table></div>`;
+  filterTable('#bq-q', '#bq-tbl');
+  b.querySelectorAll('[data-bqedit]').forEach(x => x.onclick = () => bqForm(list.find(i => i.kodeItem === x.dataset.bqedit)));
+  b.querySelectorAll('[data-bqdel]').forEach(x => x.onclick = async () => {
+    const k = x.dataset.bqdel;
+    const ok = await ask({ title: 'Hapus item BQ ' + k + '?', body: 'Item yang sudah dipakai di PO atau SPP tidak bisa dihapus.', okText: 'Hapus', danger: true });
+    if (!ok) return;
+    await run(() => api('deleteBQItem', S.bqProyek, k), 'Item BQ dihapus.'); showBQ();
+  });
+}
+
+/* ---------- SPP ---------- */
+async function showSPP() {
+  const b = $('#spp-body'); if (!S.bqProyek) { b.textContent = 'Pilih proyek untuk melihat SPP.'; return; }
+  b.innerHTML = 'Memuat…'; b.classList.remove('muted');
+  const list = await api('listSPP', S.bqProyek);
+  S.sppList = list;
+  const ed = S.perms.spp_edit;
+  b.innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>No. SPP</th><th>Tanggal</th><th>Pemohon</th><th>Item</th><th>Catatan</th>${ed ? '<th class="r">Aksi</th>' : ''}</tr>
+    ${list.map(x => `<tr><td><b>${esc(x.noSPP)}</b></td><td>${esc(x.tanggal)}</td><td>${esc(x.pemohon)}</td>
+      <td class="small">${x.lines.slice(0, 3).map(l => esc(l.uraian) + ' <b>' + nf(l.volume) + '</b> ' + esc(l.satuan)).join('<br>')}${x.lines.length > 3 ? '<br><span class="muted">+' + (x.lines.length - 3) + ' item lain</span>' : ''}</td>
+      <td class="muted small">${esc(x.catatan)}</td>
+      ${ed ? `<td class="r" style="white-space:nowrap"><button class="btn btn-ghost btn-sm" data-sppedit="${esc(x.noSPP)}">Ubah</button> <button class="btn btn-ghost btn-sm del" data-sppdel="${esc(x.noSPP)}">Hapus</button></td>` : ''}</tr>`).join('')}</table></div>
+    <p class="muted small">Perbandingan volume BQ, SPP, PO, dan barang diterima ada di tab <b>BQ & Monitoring Volume</b>.</p>`
+    : '<div class="empty">Belum ada SPP untuk proyek ini.</div>';
+  b.querySelectorAll('[data-sppedit]').forEach(x => x.onclick = () => sppForm(list.find(i => i.noSPP === x.dataset.sppedit)));
+  b.querySelectorAll('[data-sppdel]').forEach(x => x.onclick = async () => {
+    const ok = await ask({ title: 'Hapus SPP ' + x.dataset.sppdel + '?', okText: 'Hapus', danger: true });
+    if (!ok) return;
+    await run(() => api('deleteSPP', S.bqProyek, x.dataset.sppdel), 'SPP dihapus.'); showSPP();
+  });
+}
+async function sppForm(x) {
+  const bq = await run(() => api('getBQ', S.bqProyek));
+  const lines = x ? x.lines.map(l => ({ kodeItem: l.kodeItem, volume: nf(l.volume) })) : [{ kodeItem: '', volume: '' }];
+  openModal(`<div class="modal-head"><h2>${x ? 'Ubah SPP ' + esc(x.noSPP) : 'Tambah SPP'} · ${esc(S.bqProyek)}</h2></div>
+    ${bq.length ? '' : '<div class="warn-box warn-kuning">BQ proyek ini masih kosong. Isi BQ dulu supaya item SPP bisa dipilih.</div>'}
+    <div class="grid g3"><div><label class="f">No. SPP *</label><input id="sp-no" value="${esc(x ? x.noSPP : '')}" maxlength="60"></div>
+      <div><label class="f">Tanggal *</label><input type="date" id="sp-tgl" value="${esc(x ? x.tanggal : today())}"></div>
+      <div><label class="f">Pemohon</label><input id="sp-pem" value="${esc(x ? x.pemohon : '')}" placeholder="cth. Site Manager"></div></div>
+    <datalist id="sp-bq">${bq.map(b => `<option value="${esc(b.kodeItem)}">${esc(b.uraian)} · BQ ${nf(b.volumeBQ)} · SPP ${nf(b.spp)} ${esc(b.satuan)}</option>`).join('')}</datalist>
+    <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th style="width:160px">Kode BQ</th><th>Uraian</th><th style="width:120px">Volume</th><th style="width:40px"></th></tr></thead><tbody id="sp-lines"></tbody></table></div>
+    <div class="actions" style="margin-top:8px"><button class="btn btn-ghost btn-sm" id="sp-addl">+ Baris</button></div>
+    <div style="margin-top:10px"><label class="f">Catatan</label><input id="sp-cat" value="${esc(x ? x.catatan : '')}" maxlength="300"></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" id="m-no">Batal</button><button class="btn btn-primary" id="m-ok">Simpan SPP</button></div>`);
+  const desc = l => { const b = bq.find(q => q.kodeItem === (l.kodeItem || '').trim());
+    return b ? esc(b.uraian) + ' <span class="muted">· ' + esc(b.satuan) + ' · sisa BQ utk SPP ' + nf(b.volumeBQ - b.spp) + '</span>' : (l.kodeItem ? '<span style="color:#C5221F">Kode tidak ada di BQ</span>' : ''); };
+  const draw = () => {
+    $('#sp-lines').innerHTML = lines.map((l, i) => {
+      return `<tr><td><input data-i="${i}" data-f="kodeItem" list="sp-bq" value="${esc(l.kodeItem)}"></td>
+        <td class="small sp-desc">${desc(l)}</td>
+        <td><input data-i="${i}" data-f="volume" class="mono" inputmode="decimal" value="${esc(l.volume)}"></td><td><button class="btn btn-ghost btn-sm" data-del="${i}">✕</button></td></tr>`;
+    }).join('');
+  };
+  draw();
+  $('#sp-lines').addEventListener('change', e => { const el = e.target; if (el.dataset.i === undefined) return; lines[el.dataset.i][el.dataset.f] = el.value;
+    if (el.dataset.f === 'kodeItem') el.closest('tr').querySelector('.sp-desc').innerHTML = desc(lines[el.dataset.i]); });
+  $('#sp-lines').addEventListener('input', e => { const el = e.target; if (el.dataset.i !== undefined) lines[el.dataset.i][el.dataset.f] = el.value; });
+  $('#sp-lines').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { lines.splice(Number(b.dataset.del), 1); if (!lines.length) lines.push({ kodeItem: '', volume: '' }); draw(); } });
+  $('#sp-addl').onclick = () => { lines.push({ kodeItem: '', volume: '' }); draw(); };
+  $('#m-no').onclick = closeModal;
+  $('#m-ok').onclick = async () => {
+    const d = { proyek: S.bqProyek, oldNo: x ? x.noSPP : '', noSPP: $('#sp-no').value, tanggal: $('#sp-tgl').value, pemohon: $('#sp-pem').value, catatan: $('#sp-cat').value,
+      lines: lines.map(l => ({ kodeItem: (l.kodeItem || '').trim(), volume: toNum(l.volume) })) };
+    const r = await run(() => api('saveSPP', d), 'SPP tersimpan.');
+    if (r.warnings && r.warnings.length) toast('Perhatian: ' + r.warnings.join(' | '), true);
+    closeModal(); showSPP();
+  };
+}
+async function importBQDialog() {
+  if (!S.bqProyek) { toast('Pilih proyek dulu.', true); return; }
+  openModal(`<div class="modal-head"><h2>Impor BQ · ${esc(S.bqProyek)}</h2></div>
+    <p class="small">Di Excel, siapkan 6 kolom berurutan: <b>Kode Item | Kategori | Uraian | Satuan | Volume BQ | Harga RAPP</b>. Blok datanya (boleh ribuan baris), Copy, lalu Paste di bawah.</p>
+    <textarea id="imp-txt" rows="12" placeholder="SS-01	SOUND SYSTEM	Emergency Message Panel	Unit	1	6500000"></textarea>
+    <div style="margin-top:10px"><label class="f">Mode</label><select id="imp-mode"><option value="tambah">Tambah / perbarui per kode (BQ lain tetap)</option><option value="ganti">Ganti seluruh BQ proyek ini</option></select></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-ghost" id="imp-no">Batal</button><button class="btn btn-primary" id="imp-ok">Impor</button></div>`);
+  $('#imp-no').onclick = closeModal;
+  $('#imp-ok').onclick = async () => {
+    const r = await run(() => api('importBQ', S.bqProyek, $('#imp-txt').value, $('#imp-mode').value));
+    closeModal(); toast(r.imported + ' item BQ diimpor.'); showBQ();
+  };
+}
+function bqForm(x) {
+  openModal(`<div class="modal-head"><h2>${x.kodeItem ? 'Ubah item BQ ' + esc(x.kodeItem) : 'Tambah item BQ'} · ${esc(S.bqProyek)}</h2></div>
+    <div class="grid g2">${masterField('kodeItem', 'Kode item *', x.kodeItem)}${masterField('satuan', 'Satuan', x.satuan)}${masterField('uraian', 'Uraian *', x.uraian, true)}${masterField('kategori', 'Kategori', x.kategori, true)}
+    ${masterField('volumeBQ', 'Volume BQ', x.kodeItem ? nf(x.volumeBQ) : '')}${masterField('hargaRAPP', 'Harga RAPP', x.kodeItem ? nf(x.hargaRAPP) : '')}</div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-ghost" id="m-no">Batal</button><button class="btn btn-primary" id="m-ok">Simpan</button></div>`, true);
+  $('#m-no').onclick = closeModal;
+  $('#m-ok').onclick = async () => {
+    const d = { oldKode: x.kodeItem || '' }; $('#modal-box').querySelectorAll('[data-k]').forEach(el => d[el.dataset.k] = el.value);
+    d.volumeBQ = toNum(d.volumeBQ); d.hargaRAPP = toNum(d.hargaRAPP);
+    await run(() => api('saveBQItem', S.bqProyek, d), 'Item BQ tersimpan.'); closeModal(); showBQ();
+  };
+}
+function masterField(k, label, v, full) { return `<div${full ? ' class="span2"' : ''}><label class="f">${label}</label><input data-k="${k}" value="${esc(v || '')}"></div>`; }
+function supplierForm(s) {
+  openModal(`<div class="modal-head"><h2>${s.id ? 'Ubah Supplier' : 'Tambah Supplier'}</h2></div>
+    <div class="grid g2">${masterField('nama', 'Nama supplier *', s.nama, true)}${masterField('alamat', 'Alamat', s.alamat, true)}${masterField('kota', 'Kota', s.kota)}${masterField('pic', 'PIC (nama & telp)', s.pic)}
+    ${masterField('telp', 'Telp kantor', s.telp)}${masterField('email', 'Email', s.email)}${masterField('npwp', 'NPWP', s.npwp)}
+    <div class="span2"><label class="f">Catatan: barang / jasa yang dijual</label><textarea data-k="catatan" rows="2" maxlength="500" placeholder="cth. Kabel NYM/NYY, panel listrik, jasa instalasi CCTV">${esc(s.catatan || '')}</textarea></div>
+    <div><label class="f">Status</label><select data-k="aktif"><option value="1"${s.aktif ? ' selected' : ''}>Aktif</option><option value="0"${s.aktif ? '' : ' selected'}>Nonaktif</option></select></div></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-ghost" id="m-no">Batal</button><button class="btn btn-primary" id="m-ok">Simpan</button></div>`, true);
+  $('#m-no').onclick = closeModal;
+  $('#m-ok').onclick = async () => {
+    const d = { id: s.id }; $('#modal-box').querySelectorAll('[data-k]').forEach(el => d[el.dataset.k] = el.value);
+    d.aktif = d.aktif === '1';
+    await run(() => api('saveSupplier', d), 'Supplier tersimpan.');
+    closeModal(); S.m = await api('getMasters'); renderMaster('supplier');
+  };
+}
+function projectForm(p) {
+  openModal(`<div class="modal-head"><h2>${p.isNew ? 'Tambah Proyek' : 'Ubah Proyek ' + esc(p.kode)}</h2></div>
+    <div class="grid g2"><div><label class="f">Kode proyek * (dipakai di nomor PO)</label><input data-k="kode" value="${esc(p.kode || '')}" maxlength="20" placeholder="cth. BNI-GARUT atau BNI.GRT">
+      <div class="hint muted">Huruf, angka, titik (.) dan minus (-). Tidak bisa diganti bila sudah dipakai di PO.</div></div>
+    ${masterField('nama', 'Nama proyek *', p.nama)}${masterField('lokasi1', 'Lokasi pengiriman baris 1', p.lokasi1, true)}${masterField('lokasi2', 'Baris 2', p.lokasi2, true)}${masterField('lokasi3', 'Baris 3', p.lokasi3)}${masterField('upLokasi', 'Up. (penerima)', p.upLokasi)}
+    <div><label class="f">Status</label><select data-k="aktif"><option value="1"${p.aktif ? ' selected' : ''}>Aktif</option><option value="0"${p.aktif ? '' : ' selected'}>Nonaktif</option></select></div></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-ghost" id="m-no">Batal</button><button class="btn btn-primary" id="m-ok">Simpan</button></div>`, true);
+  $('#m-no').onclick = closeModal;
+  $('#m-ok').onclick = async () => {
+    const d = { isNew: !!p.isNew, oldKode: p.kode }; $('#modal-box').querySelectorAll('[data-k]').forEach(el => { d[el.dataset.k] = el.value; });
+    d.aktif = d.aktif === '1';
+    await run(() => api('saveProject', d), 'Proyek tersimpan.');
+    if (S.bqProyek === p.kode) S.bqProyek = d.kode.toUpperCase();
+    closeModal(); S.m = await api('getMasters'); renderMaster('proyek');
+  };
+}
+
+/* ================= PENGGUNA ================= */
+async function renderUsers() {
+  const list = await run(() => api('listUsers'));
+  $('#content').innerHTML = `<div class="card"><div class="card-head"><h2>${list.length} Pengguna</h2><span class="sp"></span><button class="btn btn-primary btn-sm" id="u-add">+ Pengguna</button></div>
+    <p class="small muted">Setiap orang punya username & password sendiri. Peran: <b>staf</b> membuat PO & menerima barang · <b>manager</b> menyetujui PO tahap Manager & kelola master · <b>direksi</b> menyetujui PO bernilai besar · <b>admin</b> kelola pengguna & pengaturan (tidak bisa menyetujui PO). Pembuat PO tidak bisa menyetujui PO-nya sendiri.</p>
+    <div class="tbl-wrap"><table class="tbl"><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Status</th><th>Login terakhir</th><th></th></tr>
+    ${list.map(u => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.nama)}</td><td>${esc(u.role)}</td><td>${u.aktif ? 'Aktif' : '<span class="muted">Nonaktif</span>'}${u.mustChange ? ' · <span class="muted small">belum ganti password</span>' : ''}</td><td class="muted">${esc(u.lastLogin || '-')}</td>
+      <td class="r"><button class="btn btn-ghost btn-sm" data-edit="${esc(u.username)}">Ubah</button> <button class="btn btn-ghost btn-sm" data-reset="${esc(u.username)}">Reset password</button> <button class="btn btn-ghost btn-sm" data-kick="${esc(u.username)}" title="Keluarkan dari semua perangkat">Keluarkan</button></td></tr>`).join('')}</table></div></div>`;
+  $('#u-add').onclick = () => userForm({ isNew: true, role: 'staf', aktif: true });
+  $('#content').querySelectorAll('[data-edit]').forEach(b => b.onclick = () => userForm(list.find(u => u.username === b.dataset.edit)));
+  $('#content').querySelectorAll('[data-kick]').forEach(b => b.onclick = async () => {
+    const ok = await ask({ title: 'Keluarkan ' + b.dataset.kick + '?', body: 'Semua sesi login akun ini di semua perangkat akan diakhiri. Pengguna harus login ulang. Gunakan bila ada akses yang mencurigakan.', okText: 'Keluarkan', danger: true });
+    if (!ok) return;
+    await run(() => api('forceLogout', b.dataset.kick), 'Semua sesi ' + b.dataset.kick + ' sudah diakhiri.');
+    if (b.dataset.kick === S.user.username) doLogout(true);
+  });
+  $('#content').querySelectorAll('[data-reset]').forEach(b => b.onclick = async () => {
+    const ok = await ask({ title: 'Reset password ' + b.dataset.reset + '?', body: 'Password sementara baru akan dibuat. Pengguna wajib menggantinya saat login.', okText: 'Reset' });
+    if (!ok) return;
+    const r = await run(() => api('resetPassword', b.dataset.reset));
+    showTempPw(b.dataset.reset, r.tempPassword);
+  });
+}
+function userForm(u) {
+  openModal(`<div class="modal-head"><h2>${u.isNew ? 'Tambah Pengguna' : 'Ubah ' + esc(u.username)}</h2></div>
+    <div class="grid g2"><div><label class="f">Username *</label><input data-k="username" value="${esc(u.username || '')}" ${u.isNew ? '' : 'disabled'} placeholder="cth. budi.s"></div>
+    <div><label class="f">Nama lengkap *</label><input data-k="nama" value="${esc(u.nama || '')}"></div>
+    <div><label class="f">Peran</label><select data-k="role">${['staf', 'manager', 'direksi', 'admin'].map(r => `<option${u.role === r ? ' selected' : ''}>${r}</option>`).join('')}</select></div>
+    <div><label class="f">Status</label><select data-k="aktif"><option value="1"${u.aktif ? ' selected' : ''}>Aktif</option><option value="0"${u.aktif ? '' : ' selected'}>Nonaktif</option></select></div></div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-ghost" id="m-no">Batal</button><button class="btn btn-primary" id="m-ok">Simpan</button></div>`, true);
+  $('#m-no').onclick = closeModal;
+  $('#m-ok').onclick = async () => {
+    const d = { isNew: !!u.isNew, username: u.username }; $('#modal-box').querySelectorAll('[data-k]').forEach(el => { if (!el.disabled) d[el.dataset.k] = el.value; });
+    d.aktif = d.aktif === '1';
+    const r = await run(() => api('saveUser', d), 'Pengguna tersimpan.');
+    if (r.tempPassword) showTempPw(d.username, r.tempPassword); else { closeModal(); renderUsers(); }
+  };
+}
+function showTempPw(user, pw) {
+  openModal(`<div class="modal-head"><h2>Password sementara</h2></div>
+    <p>Berikan password ini kepada <b>${esc(user)}</b> secara langsung (jangan lewat grup chat). Password hanya ditampilkan sekali dan wajib diganti saat login pertama.</p>
+    <div style="font-size:22px;font-weight:800;letter-spacing:1px;background:#F4F5F7;padding:14px;border-radius:10px;text-align:center" class="mono">${esc(pw)}</div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" id="m-ok">Selesai</button></div>`, true);
+  $('#m-ok').onclick = () => { closeModal(); renderUsers(); };
+}
+
+/* ================= PENGATURAN ================= */
+async function renderSettings() {
+  const v = await run(() => api('getSettings'));
+  const f = (k, label, type, hint) => `<div${type === 'textarea' ? ' class="span2"' : ''}><label class="f">${label}</label>${type === 'textarea'
+    ? `<textarea data-k="${k}" rows="4">${esc(v[k])}</textarea>` : `<input data-k="${k}" value="${esc(v[k])}">`}${hint ? `<div class="hint muted">${hint}</div>` : ''}</div>`;
+  $('#content').innerHTML = `<div class="card" style="max-width:900px"><h2>Pengaturan PO</h2>
+    <div class="grid g2">
+      ${f('company_name', 'Nama perusahaan')}${f('po_prefix', 'Kode perusahaan di nomor PO', '', 'cth. IMI → 001/PO/IMI-SCBJ/2027')}
+      ${f('ppn_persen', 'PPN default (%)')}${f('approval_direksi_min', 'Batas perlu persetujuan Direksi (Rp)', '', 'PO dengan Grand Total ≥ nilai ini perlu Manager + Direksi')}
+      ${f('ttd_kiri', 'Penanda tangan Innotek (kiri)')}${f('ttd_kanan', 'Penanda tangan Innotek (kanan)')}
+      ${f('transport_default', 'Transport default (Pembeli / Penjual)')}${f('pembayaran_default', 'Pembayaran default')}
+      ${f('catatan_default', 'Catatan default di PO', 'textarea')}
+      ${f('kelengkapan_invoice', 'Kelengkapan invoice default (maks. 4 baris)', 'textarea', 'Berlaku untuk PO baru. Tiap PO tetap bisa diubah di form.')}
+      ${f('footer_note', 'Catatan kaki PO', 'textarea')}
+      ${f('po_template_id', 'ID template FORMAT PO (Google Sheets)', '', 'Kosong = pakai format cadangan')}
+    </div>
+    <h2 style="margin-top:22px">Keamanan</h2>
+    <div class="grid g2">
+      ${f('alert_email', 'Email penerima peringatan keamanan', '', 'Kosong = email pemilik aplikasi (yang men-deploy). Isi 1 email.')}
+      ${f('jam_kerja', 'Jam kerja normal', '', 'cth. 06:00-20:00. Login di luar jam ini dicatat & dikirim peringatan.')}
+    </div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px"><button class="btn btn-primary" id="st-save">Simpan Pengaturan</button></div></div>`;
+  $('#st-save').onclick = async () => {
+    const d = {}; $('#content').querySelectorAll('[data-k]').forEach(el => d[el.dataset.k] = el.value);
+    await run(() => api('saveSettings', d), 'Pengaturan tersimpan.');
+    S.m = await api('getMasters');
+  };
+}
+
+/* ================= LOG KEAMANAN ================= */
+async function renderSecurity() {
+  const f = S.secF || (S.secF = { level: '', user: '', jenis: '', hideInfo: true });
+  const d = await run(() => api('getSecurityLog', f));
+  const lv = { info: '<span class="badge" style="background:#EEF0F3;color:#555">info</span>',
+    peringatan: '<span class="badge" style="background:#FFF1D6;color:#9A5B00">peringatan</span>',
+    bahaya: '<span class="badge" style="background:#FDE2DF;color:#B42318">bahaya</span>' };
+  const kpi = (t, v, sub, cls) => `<div class="kpi ${cls || ''}"><div class="l">${t}</div><div class="v ${cls === 'red' ? 'red' : ''}">${v}</div><div class="s">${sub}</div></div>`;
+  const b = d.backup || {};
+  $('#content').innerHTML = `
+    <div class="grid g4" style="margin-bottom:18px">${kpi('Login 24 jam', d.summary.login24, 'login berhasil')}${kpi('Login gagal 24 jam', d.summary.gagal24, 'salah password')}
+      ${kpi('Peringatan 24 jam', d.summary.peringatan24, 'perlu dicek')}${kpi('Bahaya 24 jam', d.summary.bahaya24, d.summary.bahaya24 ? 'segera periksa!' : 'aman', d.summary.bahaya24 ? 'red' : '')}</div>
+    <div class="card"><div class="card-head"><h2>Kejadian Keamanan</h2><span class="sp"></span>
+      <span class="small muted">Peringatan dikirim ke <b>${esc(d.alertEmail || '-')}</b></span></div>
+      <div class="actions" style="flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <select id="sf-level" style="width:auto"><option value="">Semua tingkat</option>${['info', 'peringatan', 'bahaya'].map(x => `<option${f.level === x ? ' selected' : ''}>${x}</option>`).join('')}</select>
+        <select id="sf-jenis" style="width:auto"><option value="">Semua jenis</option>${Object.keys(d.labels).map(k => `<option value="${k}"${f.jenis === k ? ' selected' : ''}>${esc(d.labels[k])}</option>`).join('')}</select>
+        <input id="sf-user" placeholder="Cari username" value="${esc(f.user)}" style="width:180px">
+        <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sf-hide" ${f.hideInfo ? 'checked' : ''} style="width:auto"> Sembunyikan info</label>
+        <button class="btn btn-ghost btn-sm" id="sf-go">Terapkan</button>
+      </div>
+      <div class="tbl-wrap" style="max-height:560px"><table class="tbl"><tr><th>Waktu</th><th>Tingkat</th><th>Kejadian</th><th>Pengguna</th><th>Perangkat</th><th>Detail</th><th>Email</th></tr>
+      ${d.rows.length ? d.rows.map(r => `<tr><td class="mono" style="white-space:nowrap">${esc(r.waktu)}</td><td>${lv[r.level] || esc(r.level)}</td><td>${esc(r.label)}</td><td><b>${esc(r.user)}</b></td>
+        <td class="small">${esc(r.browser)}<br><span class="muted mono">${esc(r.perangkat)}</span></td><td class="small">${esc(r.detail)}</td><td class="small muted">${esc(r.email)}</td></tr>`).join('')
+        : '<tr><td colspan="7" class="muted">Belum ada kejadian.</td></tr>'}</table></div>
+      <p class="small muted">Catatan: sistem tidak dapat membaca alamat IP/lokasi. Perangkat dikenali dari ID acak yang disimpan browser; bila browser dibersihkan, perangkat lama terlihat seperti perangkat baru.</p></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card"><h2>Perangkat Terdaftar</h2><div class="tbl-wrap" style="max-height:320px"><table class="tbl"><tr><th>Pengguna</th><th>Perangkat</th><th>Pertama</th><th>Terakhir</th></tr>
+        ${d.devices.map(x => `<tr><td><b>${esc(x.username)}</b></td><td class="small">${esc(x.browser)}<br><span class="muted mono">${esc(String(x.did).slice(0, 8))}</span></td><td class="small mono">${esc(x.pertama)}</td><td class="small mono">${esc(x.terakhir)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Belum ada.</td></tr>'}</table></div></div>
+      <div class="card"><h2>Backup Database</h2>
+        <p class="small">Backup terakhir: <b>${esc(b.terakhir || 'belum pernah')}</b><br>Backup otomatis mingguan (Senin 01.00 WIB): <b>${b.terjadwal ? 'AKTIF' : 'belum aktif'}</b><br>Disimpan 8 backup terbaru${b.folderUrl ? ` di <a href="${esc(b.folderUrl)}" target="_blank" rel="noopener">folder Drive</a>` : ''}.</p>
+        <div class="actions"><button class="btn btn-primary btn-sm" id="bk-now">Backup sekarang</button>
+          <button class="btn btn-ghost btn-sm" id="bk-sch">${b.terjadwal ? 'Matikan backup otomatis' : 'Aktifkan backup otomatis'}</button></div></div>
+    </div>`;
+  $('#sf-go').onclick = () => { S.secF = { level: $('#sf-level').value, jenis: $('#sf-jenis').value, user: $('#sf-user').value, hideInfo: $('#sf-hide').checked }; renderSecurity(); };
+  $('#bk-now').onclick = async () => { await run(() => api('runBackupNow'), 'Backup berhasil dibuat.'); renderSecurity(); };
+  $('#bk-sch').onclick = async () => { await run(() => api('setBackupSchedule', !b.terjadwal), b.terjadwal ? 'Backup otomatis dimatikan.' : 'Backup otomatis aktif setiap Senin 01.00.'); renderSecurity(); };
+}
+
+/* ================= AKUN ================= */
+function renderAkun() {
+  const forced = S.user && S.user.mustChange;
+  $('#content').innerHTML = `<div class="card" style="max-width:520px">
+    <h2>Ganti Password</h2>${forced ? '<div class="warn-box warn-kuning">Demi keamanan, ganti password sementara Anda sebelum memakai aplikasi.</div>' : ''}
+    <div style="margin-bottom:12px"><label class="f">Password lama</label><input type="password" id="pw-old" autocomplete="current-password"></div>
+    <div style="margin-bottom:12px"><label class="f">Password baru (min. 8 karakter, huruf & angka)</label><input type="password" id="pw-new" autocomplete="new-password"></div>
+    <div style="margin-bottom:12px"><label class="f">Ulangi password baru</label><input type="password" id="pw-new2" autocomplete="new-password"></div>
+    <button class="btn btn-primary" id="pw-save">Simpan Password</button></div>
+    ${forced ? '' : `<div class="card" style="max-width:520px;margin-top:16px"><h2>Perangkat</h2>
+    <p class="small muted">Lupa logout di komputer lain, atau HP hilang? Akhiri semua sesi login akun Anda di semua perangkat.</p>
+    <button class="btn btn-ghost" id="pw-all">Keluar dari semua perangkat</button></div>`}`;
+  if ($('#pw-all')) $('#pw-all').onclick = async () => {
+    const ok = await ask({ title: 'Keluar dari semua perangkat?', body: 'Anda juga akan keluar dari perangkat ini dan perlu login ulang.', okText: 'Keluar semua', danger: true });
+    if (!ok) return;
+    await run(() => api('logoutAllMine'));
+    doLogout(true);
+  };
+  $('#pw-save').onclick = async () => {
+    if ($('#pw-new').value !== $('#pw-new2').value) { toast('Ulangan password baru tidak sama.', true); return; }
+    const r = await run(() => api('changePassword', $('#pw-old').value, $('#pw-new').value), 'Password berhasil diganti.');
+    if (forced) { await startApp(r.user); }
+    else renderAkun();
+  };
+}
+
+/* ================= MULAI ================= */
+(async function init() {
+  if (window.IMI_API_URL && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(window.IMI_API_URL)) {
+    $('#lg-err').textContent = 'Link API di file index.html belum benar. Isi dengan link aplikasi yang berakhiran /exec.';
+    return;
+  }
+  const t = load('ipt');
+  if (!t) return;
+  S.token = t;
+  try { const r = await raw('me', t); await startApp(r.user); }
+  catch (e) { S.token = null; store('ipt', null); }
+})();
+</script>
+
 </body>
 </html>
